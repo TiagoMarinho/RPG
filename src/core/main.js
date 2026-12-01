@@ -1,20 +1,24 @@
 import Character from "../entities/Character.js";
+import Enemy from "../entities/Enemy.js";
 import { getRandomInt } from "../utilities/random.js";
 import RenderEngine from "../engine/RenderEngine.js";
 import Grid from "../engine/Grid.js";
 import InputHandler, { actionsByName } from "../systems/InputHandler.js";
-import Entity from "../entities/Entity.js";
 import World from "../world/World.js";
 
 const character = new Character();
-character.position = { x: 0, y: 0 };
+character.position = { x: 5, y: 5 };
 
 const world = new World();
 world.add(character);
-for (let i = 0; i < 20; i++) {
-    const entity = new Entity();
-    entity.position = { x: getRandomInt(0, 49), y: getRandomInt(0, 24) };
-    world.add(entity);
+for (let i = 0; i < 8; i++) {
+    const enemy = new Enemy();
+    enemy.position = {
+        x: getRandomInt(3, 12),
+        y: getRandomInt(3, 12),
+    };
+    if (enemy.position.x === 5 && enemy.position.y === 5) continue;
+    world.add(enemy);
 }
 
 const grid = new Grid(50, 25);
