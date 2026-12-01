@@ -3,8 +3,6 @@ import { movement } from "./config.js";
 
 const MOVE_INTERVAL = movement.interval;
 
-// Applies the player's movement and attack intent to the world.
-// Returns { world, moveTimer } with a new world and the updated movement cooldown.
 export const applyPlayerInput = (world, input, dt, moveTimer, characterId) => {
     const character = world.entities.find((e) => e.id === characterId);
     if (!character) return { world, moveTimer };

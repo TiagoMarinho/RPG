@@ -15,7 +15,6 @@ export const addEntity = (world, entity) => ({
     entities: [...world.entities, entity],
 });
 
-// Pure: advances every entity by dt and removes the dead.
 export const updateWorld = (world, dt) => {
     const ticked = world.entities.map((e) => tickSkills(e, dt));
 

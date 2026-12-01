@@ -3,7 +3,6 @@ export const makeInventory = (maxSlots, maxStack) => ({
     maxStack,
 });
 
-// Returns { inventory, overflow } — overflow is quantity that didn't fit.
 export const addItem = (inventory, item, quantity) => {
     if (!item || typeof quantity !== "number" || quantity <= 0)
         throw new Error("Invalid item or quantity");

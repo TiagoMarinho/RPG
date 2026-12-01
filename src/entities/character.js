@@ -32,7 +32,6 @@ export const makeCharacter = ({ x = 0, y = 0, baseStats = {} } = {}) => {
     };
 };
 
-// Regens health and mana toward their stat-derived maxima.
 export const updateCharacter = (entity, dt, world) => ({
     entity: {
         ...entity,

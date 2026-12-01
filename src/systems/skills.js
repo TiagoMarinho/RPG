@@ -21,7 +21,6 @@ export const updateSkill = (skill, dt) => ({
     cooldownRemaining: Math.max(0, skill.cooldownRemaining - dt),
 });
 
-// Returns { world, effects } or null if the skill cannot be used / no target.
 export const cast = (world, casterId, skill) => {
     const caster = world.entities.find((e) => e.id === casterId);
     if (!caster || !canUse(skill, caster)) return null;
