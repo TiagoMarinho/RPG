@@ -1,5 +1,7 @@
 import EventEmitter from "../utilities/EventEmitter.js";
 
+const STAT_KEYS = ["damage", "defense", "maxHealth", "maxMana"];
+
 export default class Stats {
     #base = {};
     #bonuses = new Map();
@@ -10,56 +12,72 @@ export default class Stats {
     };
 
     constructor(base = {}) {
-        this.#base = { ...base };
+        for (const key of STAT_KEYS) this.#base[key] = base[key] ?? 0;
     }
 
-    setBase(stat, value) {
-        const old = this.get(stat);
-        this.#base[stat] = value;
-        const now = this.get(stat);
-        if (old !== now)
-            this.emitter.emit(Stats.EVENTS.CHANGED, { stat, old, new: now });
+    get damage() {
+        return this.#resolve("damage");
     }
 
-    setBonus(source, stat, value) {
-        let stats = this.#bonuses.get(source);
-        if (!stats) {
-            stats = {};
-            this.#bonuses.set(source, stats);
+    get defense() {
+        return this.#resolve("defense");
+    }
+
+    get maxHealth() {
+        return this.#resolve("maxHealth");
+    }
+
+    get maxMana() {
+        return this.#resolve("maxMana");
+    }
+
+    applyBonus(source, item) {
+        const old = {};
+        for (const key of STAT_KEYS) {
+            if (item[key] == null) continue;
+            old[key] = this.#resolve(key);
         }
-        const old = this.get(stat);
-        stats[stat] = value;
-        const now = this.get(stat);
-        if (old !== now)
-            this.emitter.emit(Stats.EVENTS.CHANGED, { stat, old, new: now });
+
+        let bonuses = this.#bonuses.get(source);
+        if (!bonuses) {
+            bonuses = {};
+            this.#bonuses.set(source, bonuses);
+        }
+        for (const key of STAT_KEYS) {
+            if (item[key] == null) continue;
+            bonuses[key] = item[key];
+        }
+
+        for (const key of Object.keys(old))
+            this.#emitChange(key, old[key], this.#resolve(key));
     }
 
     clearBonus(source) {
-        if (!this.#bonuses.has(source)) return;
-        const stats = this.#bonuses.get(source);
+        const bonuses = this.#bonuses.get(source);
+        if (!bonuses) return;
+
+        const old = {};
+        for (const key of Object.keys(bonuses)) old[key] = this.#resolve(key);
+
         this.#bonuses.delete(source);
-        for (const stat of Object.keys(stats)) {
-            const now = this.get(stat);
-            this.emitter.emit(Stats.EVENTS.CHANGED, {
-                stat,
-                old: now + stats[stat],
-                new: now,
-            });
-        }
+
+        for (const key of Object.keys(old))
+            this.#emitChange(key, old[key], this.#resolve(key));
     }
 
-    get(stat) {
-        const base = this.#base[stat] ?? 0;
-        let bonus = 0;
-        for (const stats of this.#bonuses.values()) bonus += stats[stat] ?? 0;
-        return base + bonus;
+    #resolve(stat) {
+        let total = this.#base[stat];
+        for (const bonuses of this.#bonuses.values())
+            total += bonuses[stat] ?? 0;
+        return total;
     }
 
-    getAll() {
-        const result = { ...this.#base };
-        for (const stats of this.#bonuses.values())
-            for (const [stat, value] of Object.entries(stats))
-                result[stat] = (result[stat] ?? 0) + value;
-        return result;
+    #emitChange(stat, oldValue, newValue) {
+        if (oldValue === newValue) return;
+        this.emitter.emit(Stats.EVENTS.CHANGED, {
+            stat,
+            old: oldValue,
+            new: newValue,
+        });
     }
 }

@@ -3,65 +3,61 @@ import assert from "node:assert/strict";
 import Stats from "../src/systems/Stats.js";
 
 describe("Stats", () => {
-    it("returns base values", () => {
+    it("returns base values via property access", () => {
         const stats = new Stats({ damage: 10, defense: 5 });
-        assert.equal(stats.get("damage"), 10);
-        assert.equal(stats.get("defense"), 5);
+        assert.equal(stats.damage, 10);
+        assert.equal(stats.defense, 5);
     });
 
-    it("returns 0 for unknown stats", () => {
+    it("defaults missing base stats to 0", () => {
         const stats = new Stats({ damage: 10 });
-        assert.equal(stats.get("speed"), 0);
+        assert.equal(stats.defense, 0);
+        assert.equal(stats.maxHealth, 0);
     });
 
-    it("adds a single bonus", () => {
-        const stats = new Stats({ damage: 10 });
-        stats.setBonus("sword", "damage", 5);
-        assert.equal(stats.get("damage"), 15);
+    it("applyBonus adds item stats", () => {
+        const stats = new Stats({ damage: 10, defense: 0 });
+        stats.applyBonus("steel_sword", { damage: 10 });
+        assert.equal(stats.damage, 20);
+        assert.equal(stats.defense, 0);
     });
 
-    it("sums multiple bonuses from different sources", () => {
-        const stats = new Stats({ damage: 10 });
-        stats.setBonus("sword", "damage", 5);
-        stats.setBonus("gloves", "damage", 3);
-        assert.equal(stats.get("damage"), 18);
+    it("sums bonuses from multiple sources", () => {
+        const stats = new Stats({ damage: 10, defense: 0 });
+        stats.applyBonus("sword", { damage: 5 });
+        stats.applyBonus("gloves", { damage: 3 });
+        assert.equal(stats.damage, 18);
     });
 
-    it("clearing a bonus removes only that source", () => {
-        const stats = new Stats({ damage: 10 });
-        stats.setBonus("sword", "damage", 5);
-        stats.setBonus("gloves", "damage", 3);
+    it("clearBonus removes only that source", () => {
+        const stats = new Stats({ damage: 10, defense: 0 });
+        stats.applyBonus("sword", { damage: 5 });
+        stats.applyBonus("armor", { defense: 8 });
         stats.clearBonus("sword");
-        assert.equal(stats.get("damage"), 13);
+        assert.equal(stats.damage, 10);
+        assert.equal(stats.defense, 8);
     });
 
-    it("clearing a non-existent bonus is a no-op", () => {
+    it("clearBonus on unknown source is a no-op", () => {
         const stats = new Stats({ damage: 10 });
         stats.clearBonus("ghost");
-        assert.equal(stats.get("damage"), 10);
+        assert.equal(stats.damage, 10);
     });
 
-    it("setBase updates the base value", () => {
-        const stats = new Stats({ maxHealth: 100 });
-        stats.setBase("maxHealth", 150);
-        assert.equal(stats.get("maxHealth"), 150);
+    it("reapplying bonus from same source overwrites, not doubles", () => {
+        const stats = new Stats({ damage: 10 });
+        stats.applyBonus("sword", { damage: 5 });
+        stats.applyBonus("sword", { damage: 8 });
+        assert.equal(stats.damage, 18);
     });
 
-    it("getAll returns combined values", () => {
-        const stats = new Stats({ damage: 10, defense: 0 });
-        stats.setBonus("armor", "defense", 8);
-        const all = stats.getAll();
-        assert.equal(all.damage, 10);
-        assert.equal(all.defense, 8);
-    });
-
-    it("emits CHANGED when a bonus is added", () => {
+    it("emits CHANGED when a bonus increases a stat", () => {
         const stats = new Stats({ damage: 10 });
         let payload = null;
         stats.emitter.on(Stats.EVENTS.CHANGED, (p) => {
             payload = p;
         });
-        stats.setBonus("sword", "damage", 5);
+        stats.applyBonus("sword", { damage: 5 });
         assert.equal(payload.stat, "damage");
         assert.equal(payload.old, 10);
         assert.equal(payload.new, 15);
@@ -69,7 +65,7 @@ describe("Stats", () => {
 
     it("emits CHANGED when a bonus is cleared", () => {
         const stats = new Stats({ damage: 10 });
-        stats.setBonus("sword", "damage", 5);
+        stats.applyBonus("sword", { damage: 5 });
         let payload = null;
         stats.emitter.on(Stats.EVENTS.CHANGED, (p) => {
             payload = p;
@@ -80,14 +76,20 @@ describe("Stats", () => {
         assert.equal(payload.new, 10);
     });
 
-    it("does not emit when bonus value is unchanged", () => {
+    it("does not emit when value is unchanged", () => {
         const stats = new Stats({ damage: 10 });
-        stats.setBonus("sword", "damage", 5);
+        stats.applyBonus("sword", { damage: 5 });
         let called = false;
         stats.emitter.on(Stats.EVENTS.CHANGED, () => {
             called = true;
         });
-        stats.setBonus("sword", "damage", 5);
+        stats.applyBonus("sword", { damage: 5 });
         assert.ok(!called);
+    });
+
+    it("item keys that are not stats are ignored", () => {
+        const stats = new Stats({ damage: 10 });
+        stats.applyBonus("potion", { healing: 20, value: 30 });
+        assert.equal(stats.damage, 10);
     });
 });
