@@ -16,7 +16,7 @@ export default class AttackSkill extends Skill {
         if (!target) return null;
 
         const damage = caster.stats.damage;
-        const mitigated = Math.max(0, damage - (target.stats?.defense ?? 0));
+        const mitigated = Math.max(0, damage - target.stats.defense);
         target.health.remove(mitigated);
         return { target, damage: mitigated };
     }

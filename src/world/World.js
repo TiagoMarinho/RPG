@@ -35,8 +35,6 @@ export default class World {
     }
 
     update(dt) {
-        for (const entity of this.entities) {
-            if (entity.update) entity.update(dt);
-        }
+        for (const entity of this.entities) entity.update(dt);
     }
 }

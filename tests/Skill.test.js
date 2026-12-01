@@ -79,6 +79,7 @@ describe("AttackSkill", () => {
         const caster = makeCaster({ damage: 15 });
         const target = {
             position: { x: 6, y: 5 },
+            stats: { defense: 0 },
             health: {
                 amount: 100,
                 remove(n) {

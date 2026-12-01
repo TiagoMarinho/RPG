@@ -4,4 +4,6 @@ export default class Entity {
     render() {
         return "??";
     }
+
+    update(dt) {}
 }
