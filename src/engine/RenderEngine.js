@@ -1,5 +1,6 @@
 export default class RenderEngine {
     render(grid) {
-        return grid.cells.map((line) => line.join("")).join("<br>");
+        const rows = grid.cells.map((line) => line.join(""));
+        return `<pre>${rows.join("\n")}</pre>`;
     }
 }
