@@ -6,34 +6,34 @@ import {
     gainExperience,
 } from "../src/systems/leveling.js";
 
+const base = {
+    experience: 0,
+    experiencePerLevel: 1000,
+    minLevel: 1,
+    maxLevel: 100,
+};
+const lv = (overrides = {}) => makeLeveling({ ...base, ...overrides });
+
 describe("leveling", () => {
     it("starts at min level with zero experience", () => {
-        const leveling = makeLeveling();
-        assert.equal(levelOf(leveling), 1);
+        assert.equal(levelOf(lv()), 1);
     });
 
     it("level is derived from experience", () => {
-        const leveling = makeLeveling({
-            experience: 1000,
-            experiencePerLevel: 1000,
-        });
-        assert.equal(levelOf(leveling), 2);
+        assert.equal(levelOf(lv({ experience: 1000 })), 2);
     });
 
     it("gainExperience adds to experience", () => {
-        const leveling = makeLeveling();
-        const gained = gainExperience(leveling, 500);
-        assert.equal(gained.experience, 500);
+        assert.equal(gainExperience(lv(), 500).experience, 500);
     });
 
     it("level does not exceed max level", () => {
-        const leveling = makeLeveling({ experience: 1_000_000, maxLevel: 100 });
-        assert.equal(levelOf(leveling), 100);
+        assert.equal(levelOf(lv({ experience: 1_000_000 })), 100);
     });
 
     it("does not mutate the original", () => {
-        const leveling = makeLeveling();
-        gainExperience(leveling, 500);
-        assert.equal(leveling.experience, 0);
+        const l = lv();
+        gainExperience(l, 500);
+        assert.equal(l.experience, 0);
     });
 });

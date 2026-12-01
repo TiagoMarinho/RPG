@@ -4,30 +4,23 @@ import { makeWorld, addEntity, updateWorld } from "./world.js";
 import { applyPlayerInput } from "./playerControl.js";
 import { buildGrid, renderToHtml } from "./render/renderer.js";
 import { makeInputState, pressKey, releaseKey, endFrame } from "./input.js";
+import { grid, spawn, character as characterConfig } from "./config.js";
 
-const GRID_WIDTH = 50;
-const GRID_HEIGHT = 25;
-const ENEMY_COUNT = 8;
-const SPAWN_MIN = 3;
-const SPAWN_MAX = 12;
 const MS_PER_SECOND = 1000;
-
-const CHARACTER_START = { x: 5, y: 5 };
-const CHARACTER_STATS = { maxHealth: 100, maxMana: 50, damage: 10 };
 
 export const createGame = () => {
     const character = makeCharacter({
-        x: CHARACTER_START.x,
-        y: CHARACTER_START.y,
-        baseStats: CHARACTER_STATS,
+        x: characterConfig.start.x,
+        y: characterConfig.start.y,
+        baseStats: characterConfig.stats,
     });
 
     let world = makeWorld();
     world = addEntity(world, character);
-    for (let i = 0; i < ENEMY_COUNT; i++) {
+    for (let i = 0; i < spawn.enemyCount; i++) {
         const enemy = makeEnemy({
-            x: randInt(SPAWN_MIN, SPAWN_MAX),
-            y: randInt(SPAWN_MIN, SPAWN_MAX),
+            x: randInt(spawn.min, spawn.max),
+            y: randInt(spawn.min, spawn.max),
         });
         if (
             enemy.position.x === character.position.x &&
@@ -62,7 +55,7 @@ export const createGame = () => {
         moveTimer = playerResult.moveTimer;
 
         document.body.innerHTML = renderToHtml(
-            buildGrid(world, GRID_WIDTH, GRID_HEIGHT),
+            buildGrid(world, grid.width, grid.height),
         );
 
         input = endFrame(input);

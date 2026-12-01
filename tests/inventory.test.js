@@ -7,66 +7,69 @@ import {
     countItem,
 } from "../src/systems/inventory.js";
 
+const MAX_SLOTS = 5;
+const MAX_STACK = 99;
+const inv = () => makeInventory(MAX_SLOTS, MAX_STACK);
+
 const sword = { id: "sword", name: "Sword", isStackable: false };
 const crystal = { id: "crystal", name: "Crystal", isStackable: true };
 
 describe("inventory", () => {
     it("starts empty", () => {
-        const inv = makeInventory();
-        assert.ok(inv.every((s) => s === null));
+        const i = inv();
+        assert.ok(i.slots.every((s) => s === null));
+        assert.equal(i.maxStack, MAX_STACK);
     });
 
     it("adds a non-stackable item to an empty slot", () => {
-        const { inventory } = addItem(makeInventory(), sword, 1);
-        assert.equal(inventory[0].item.id, "sword");
-        assert.equal(inventory[0].quantity, 1);
+        const { inventory } = addItem(inv(), sword, 1);
+        assert.equal(inventory.slots[0].item.id, "sword");
+        assert.equal(inventory.slots[0].quantity, 1);
     });
 
     it("stacks stackable items", () => {
-        const { inventory } = addItem(makeInventory(), crystal, 50);
-        assert.equal(inventory[0].quantity, 50);
+        const { inventory } = addItem(inv(), crystal, 50);
+        assert.equal(inventory.slots[0].quantity, 50);
     });
 
     it("splits stackable items across slots beyond max stack", () => {
-        const { inventory } = addItem(makeInventory(), crystal, 150);
-        assert.equal(inventory[0].quantity, 99);
-        assert.equal(inventory[1].quantity, 51);
+        const small = makeInventory(5, 10);
+        const { inventory } = addItem(small, crystal, 25);
+        assert.equal(inventory.slots[0].quantity, 10);
+        assert.equal(inventory.slots[1].quantity, 10);
+        assert.equal(inventory.slots[2].quantity, 5);
     });
 
     it("reports overflow when inventory is full", () => {
-        let inv = makeInventory();
-        for (let i = 0; i < 20; i++) {
-            inv = addItem(
-                inv,
-                { id: `item${i}`, isStackable: false },
-                1,
-            ).inventory;
-        }
-        const { overflow } = addItem(inv, sword, 1);
+        let i = inv();
+        for (let n = 0; n < MAX_SLOTS; n++)
+            i = addItem(i, { id: `item${n}`, isStackable: false }, 1).inventory;
+        const { overflow } = addItem(i, sword, 1);
         assert.equal(overflow, 1);
     });
 
     it("removeItem returns removed and updates slot", () => {
-        const inv = addItem(makeInventory(), crystal, 10).inventory;
-        const { inventory, removed } = removeItem(inv, 0, 4);
+        const i = addItem(inv(), crystal, 10).inventory;
+        const { inventory, removed } = removeItem(i, 0, 4);
         assert.equal(removed.quantity, 4);
-        assert.equal(inventory[0].quantity, 6);
+        assert.equal(inventory.slots[0].quantity, 6);
     });
 
     it("removeItem clears slot when fully removed", () => {
-        const inv = addItem(makeInventory(), crystal, 5).inventory;
-        const { inventory } = removeItem(inv, 0, 5);
-        assert.equal(inventory[0], null);
+        const i = addItem(inv(), crystal, 5).inventory;
+        const { inventory } = removeItem(i, 0, 5);
+        assert.equal(inventory.slots[0], null);
     });
 
     it("countItem sums quantity across slots", () => {
-        const inv = addItem(makeInventory(), crystal, 150).inventory;
-        assert.equal(countItem(inv, "crystal"), 150);
+        const small = makeInventory(5, 10);
+        const i = addItem(small, crystal, 25).inventory;
+        assert.equal(countItem(i, "crystal"), 25);
     });
 
     it("does not mutate the original inventory", () => {
-        const inv = makeInventory();
-        addItem(inv, sword, 1);
-        assert.equal(inv[0], null);
+        const i = inv();
+        addItem(i, sword, 1);
+        assert.equal(i.slots[0], null);
     });
 });

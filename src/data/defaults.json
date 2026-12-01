@@ -1,0 +1,43 @@
+{
+    "grid": {
+        "width": 50,
+        "height": 25
+    },
+    "spawn": {
+        "enemyCount": 8,
+        "min": 3,
+        "max": 12
+    },
+    "character": {
+        "start": {
+            "x": 5,
+            "y": 5
+        },
+        "stats": {
+            "maxHealth": 100,
+            "maxMana": 50,
+            "damage": 10
+        }
+    },
+    "enemy": {
+        "health": 30,
+        "damage": 5
+    },
+    "attackSkill": {
+        "manaCost": 5,
+        "cooldown": 0.5,
+        "range": 1
+    },
+    "inventory": {
+        "maxSlots": 20,
+        "maxStack": 99
+    },
+    "leveling": {
+        "experiencePerLevel": 1000,
+        "minLevel": 1,
+        "maxLevel": 100
+    },
+    "movement": {
+        "interval": 0.15
+    }
+}

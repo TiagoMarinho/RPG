@@ -3,20 +3,18 @@ import { cast } from "../systems/skills.js";
 import { makePool } from "../systems/pool.js";
 import { nextEntityId } from "../util/id.js";
 import { makeAttackSkill } from "./character.js";
-
-const DEFAULT_HEALTH = 30;
-const DEFAULT_DAMAGE = 5;
+import { enemy as enemyConfig } from "../config.js";
 
 export const makeEnemy = ({
     x = 0,
     y = 0,
     baseStats = {},
-    health = DEFAULT_HEALTH,
+    health = enemyConfig.health,
 } = {}) => ({
     id: nextEntityId(),
     kind: "enemy",
     position: { x, y },
-    stats: makeStats({ damage: DEFAULT_DAMAGE, ...baseStats }),
+    stats: makeStats({ damage: enemyConfig.damage, ...baseStats }),
     health: makePool(health),
     skills: [makeAttackSkill()],
 });
