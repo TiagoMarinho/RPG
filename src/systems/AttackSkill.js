@@ -16,7 +16,10 @@ export default class AttackSkill extends Skill {
         const target = this.#findTarget(caster, world);
         if (!target) return null;
 
-        const damage = applyMitigation(caster.stats.damage, target.stats?.defense ?? 0);
+        const damage = applyMitigation(
+            caster.stats.damage,
+            target.stats?.defense ?? 0,
+        );
         target.health.remove(damage);
         return { target, damage };
     }

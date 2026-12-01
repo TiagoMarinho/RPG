@@ -40,7 +40,10 @@ export default class Game {
                 x: getRandomInt(SPAWN_MIN, SPAWN_MAX),
                 y: getRandomInt(SPAWN_MIN, SPAWN_MAX),
             };
-            if (enemy.position.x === this.character.position.x && enemy.position.y === this.character.position.y)
+            if (
+                enemy.position.x === this.character.position.x &&
+                enemy.position.y === this.character.position.y
+            )
                 continue;
             this.world.add(enemy);
         }
@@ -104,7 +107,11 @@ export default class Game {
     render() {
         this.grid.clear();
         for (const entity of this.world.entities)
-            this.grid.set(entity.position.x, entity.position.y, entity.render());
+            this.grid.set(
+                entity.position.x,
+                entity.position.y,
+                entity.render(),
+            );
         document.body.innerHTML = this.renderer.render(this.grid);
     }
 }
