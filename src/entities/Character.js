@@ -1,30 +1,17 @@
 import ResourcePool from "../systems/ResourcePool.js";
 import LevelingSystem from "../systems/LevelingSystem.js";
 import Inventory from "../systems/Inventory.js";
+import Stats from "../systems/Stats.js";
 import Entity from "./Entity.js";
 
-const baseStats = {
-    MAX_HEALTH: 100,
-    MAX_MANA: 50,
-    DAMAGE: 10,
-};
 export default class Character extends Entity {
-    render() {
-        return "ME";
-    }
-    health = new ResourcePool(baseStats.MAX_HEALTH);
-    mana = new ResourcePool(baseStats.MAX_MANA);
-
+    stats = new Stats({ maxHealth: 100, maxMana: 50, damage: 10, defense: 0 });
+    health = new ResourcePool(100);
+    mana = new ResourcePool(50);
     level = new LevelingSystem();
-
-    baseDamage = baseStats.DAMAGE;
-
     skills = new Array(6).fill(null);
-
     gold = 300;
-
     inventory = new Inventory();
-
     equips = {
         weapon: null,
         armor: null,
@@ -33,13 +20,32 @@ export default class Character extends Entity {
         consumable: null,
     };
 
-    equipItem(item) {
-        if (!Object.hasOwn(this.equips, item.type)) {
-            console.log(
-                `Can't equip item "${item.name}" as it is not a valid equipment type.`,
-            );
-        }
+    constructor() {
+        super();
+        this.stats.emitter.on(Stats.EVENTS.CHANGED, ({ stat, new: value }) => {
+            if (stat === "maxHealth") this.health.max = value;
+            if (stat === "maxMana") this.mana.max = value;
+        });
+    }
 
+    render() {
+        return "ME";
+    }
+
+    equipItem(item) {
+        if (!Object.hasOwn(this.equips, item.type)) return;
+
+        this.unequipItem(item.type);
         this.equips[item.type] = item;
+        this.stats.applyBonus(item.id, item);
+    }
+
+    unequipItem(slot) {
+        const item = this.equips[slot];
+        if (!item) return null;
+
+        this.stats.clearBonus(item.id);
+        this.equips[slot] = null;
+        return item;
     }
 }
