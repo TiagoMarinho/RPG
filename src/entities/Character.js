@@ -6,7 +6,14 @@ import AttackSkill from "../systems/AttackSkill.js";
 import Entity from "./Entity.js";
 
 export default class Character extends Entity {
-    stats = new Stats({ maxHealth: 100, maxMana: 50, damage: 10, defense: 0 });
+    stats = new Stats({
+        maxHealth: 100,
+        maxMana: 50,
+        damage: 10,
+        defense: 0,
+        healthRegen: 1,
+        manaRegen: 2,
+    });
     health = new ResourcePool(100);
     mana = new ResourcePool(50);
     level = new LevelingSystem();
@@ -35,6 +42,9 @@ export default class Character extends Entity {
 
     update(dt) {
         for (const skill of this.skills) skill.update(dt);
+
+        if (!this.health.isFull()) this.health.add(this.stats.healthRegen * dt);
+        if (!this.mana.isFull()) this.mana.add(this.stats.manaRegen * dt);
     }
 
     tryUseSkill(index, world) {

@@ -1,6 +1,13 @@
 import EventEmitter from "../utilities/EventEmitter.js";
 
-const STAT_KEYS = ["damage", "defense", "maxHealth", "maxMana"];
+const STAT_KEYS = [
+    "damage",
+    "defense",
+    "maxHealth",
+    "maxMana",
+    "healthRegen",
+    "manaRegen",
+];
 
 export default class Stats {
     #base = {};
@@ -29,6 +36,14 @@ export default class Stats {
 
     get maxMana() {
         return this.#resolve("maxMana");
+    }
+
+    get healthRegen() {
+        return this.#resolve("healthRegen");
+    }
+
+    get manaRegen() {
+        return this.#resolve("manaRegen");
     }
 
     applyBonus(source, item) {
