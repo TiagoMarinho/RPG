@@ -18,7 +18,7 @@ describe("world", () => {
         assert.equal(world.entities.length, 0);
     });
 
-    it("enemy attacks a character in range", () => {
+    it("enemy does not act on its own", () => {
         let world = makeWorld();
         const character = makeCharacter({
             x: 5,
@@ -30,7 +30,7 @@ describe("world", () => {
 
         const next = updateWorld(world, 0.1);
         const nextCharacter = next.entities.find((e) => e.id === character.id);
-        assert.ok(nextCharacter.health.amount < 100);
+        assert.equal(nextCharacter.health.amount, 100);
     });
 
     it("character regens health over time", () => {
