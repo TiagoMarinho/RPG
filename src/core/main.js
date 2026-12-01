@@ -54,6 +54,9 @@ function update(dt) {
         moveTimer = MOVE_INTERVAL;
     }
 
+    if (actionsByName.get("attack").justPressed)
+        character.tryUseSkill(0, world);
+
     world.update(dt);
 }
 

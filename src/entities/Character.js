@@ -2,6 +2,7 @@ import ResourcePool from "../systems/ResourcePool.js";
 import LevelingSystem from "../systems/LevelingSystem.js";
 import Inventory from "../systems/Inventory.js";
 import Stats from "../systems/Stats.js";
+import AttackSkill from "../systems/AttackSkill.js";
 import Entity from "./Entity.js";
 
 export default class Character extends Entity {
@@ -9,7 +10,7 @@ export default class Character extends Entity {
     health = new ResourcePool(100);
     mana = new ResourcePool(50);
     level = new LevelingSystem();
-    skills = new Array(6).fill(null);
+    skills = [new AttackSkill()];
     gold = 300;
     inventory = new Inventory();
     equips = {
@@ -30,6 +31,16 @@ export default class Character extends Entity {
 
     render() {
         return "ME";
+    }
+
+    update(dt) {
+        for (const skill of this.skills) skill.update(dt);
+    }
+
+    tryUseSkill(index, world) {
+        const skill = this.skills[index];
+        if (!skill) return null;
+        return skill.execute(this, world);
     }
 
     equipItem(item) {
