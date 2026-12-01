@@ -43,9 +43,13 @@ export const cast = (world, casterId, skillIndex) => {
             if (e.id === casterId)
                 return {
                     ...e,
-                    mana: e.mana ? { ...e.mana, amount: e.mana.amount - skill.manaCost } : e.mana,
+                    mana: e.mana
+                        ? { ...e.mana, amount: e.mana.amount - skill.manaCost }
+                        : e.mana,
                     skills: e.skills.map((s, i) =>
-                        i === skillIndex ? { ...s, cooldownRemaining: s.cooldown } : s,
+                        i === skillIndex
+                            ? { ...s, cooldownRemaining: s.cooldown }
+                            : s,
                     ),
                 };
             if (e.id === target.id)
@@ -54,7 +58,10 @@ export const cast = (world, casterId, skillIndex) => {
         }),
     };
 
-    return { world: newWorld, effects: [{ type: "damaged", targetId: target.id, damage: mitigated }] };
+    return {
+        world: newWorld,
+        effects: [{ type: "damaged", targetId: target.id, damage: mitigated }],
+    };
 };
 
 const findTarget = (caster, world, range) => {

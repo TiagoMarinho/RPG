@@ -9,7 +9,11 @@ export const makeLeveling = ({
 
 export const levelOf = (leveling) => {
     const { experience, experiencePerLevel, minLevel, maxLevel } = leveling;
-    return clamp(Math.floor(minLevel + experience / experiencePerLevel), minLevel, maxLevel);
+    return clamp(
+        Math.floor(minLevel + experience / experiencePerLevel),
+        minLevel,
+        maxLevel,
+    );
 };
 
 export const gainExperience = (leveling, amount) => ({

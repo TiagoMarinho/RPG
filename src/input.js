@@ -8,7 +8,9 @@ export const actionNames = [...new Set(keybinds.map((b) => b.name))];
 
 // input state: { [actionName]: { down, justPressed } }
 export const makeInputState = () =>
-    Object.fromEntries(actionNames.map((name) => [name, { down: false, justPressed: false }]));
+    Object.fromEntries(
+        actionNames.map((name) => [name, { down: false, justPressed: false }]),
+    );
 
 export const pressKey = (input, key) => {
     const name = actionsByKey.get(key);
@@ -25,5 +27,8 @@ export const releaseKey = (input, key) => {
 // Clears one-shot flags at the end of a frame.
 export const endFrame = (input) =>
     Object.fromEntries(
-        Object.entries(input).map(([name, a]) => [name, { ...a, justPressed: false }]),
+        Object.entries(input).map(([name, a]) => [
+            name,
+            { ...a, justPressed: false },
+        ]),
     );

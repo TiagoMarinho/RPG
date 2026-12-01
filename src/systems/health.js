@@ -1,7 +1,10 @@
 export const makeHealth = (amount) => ({ amount });
 
 // Generic add; clamping to a max is the caller's responsibility (max is derived from stats).
-export const addAmount = (pool, amount) => ({ ...pool, amount: pool.amount + amount });
+export const addAmount = (pool, amount) => ({
+    ...pool,
+    amount: pool.amount + amount,
+});
 
 export const removeAmount = (pool, amount) => ({
     ...pool,

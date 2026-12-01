@@ -61,6 +61,7 @@ export const removeItem = (inventory, index, quantity) => {
 
 export const countItem = (inventory, itemId) =>
     inventory.reduce(
-        (count, slot) => (slot && slot.item.id === itemId ? count + slot.quantity : count),
+        (count, slot) =>
+            slot && slot.item.id === itemId ? count + slot.quantity : count,
         0,
     );

@@ -21,7 +21,13 @@ export const applyPlayerInput = (world, input, dt, moveTimer, characterId) => {
             ...newWorld,
             entities: newWorld.entities.map((e) =>
                 e.id === characterId
-                    ? { ...e, position: { x: e.position.x + dx, y: e.position.y + dy } }
+                    ? {
+                          ...e,
+                          position: {
+                              x: e.position.x + dx,
+                              y: e.position.y + dy,
+                          },
+                      }
                     : e,
             ),
         };

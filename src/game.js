@@ -12,7 +12,11 @@ const SPAWN_MIN = 3;
 const SPAWN_MAX = 12;
 
 export const createGame = () => {
-    const character = makeCharacter({ x: 5, y: 5, baseStats: { maxHealth: 100, maxMana: 50, damage: 10 } });
+    const character = makeCharacter({
+        x: 5,
+        y: 5,
+        baseStats: { maxHealth: 100, maxMana: 50, damage: 10 },
+    });
 
     let world = makeWorld();
     world = addEntity(world, character);
@@ -21,7 +25,11 @@ export const createGame = () => {
             x: randInt(SPAWN_MIN, SPAWN_MAX),
             y: randInt(SPAWN_MIN, SPAWN_MAX),
         });
-        if (enemy.position.x === character.position.x && enemy.position.y === character.position.y) continue;
+        if (
+            enemy.position.x === character.position.x &&
+            enemy.position.y === character.position.y
+        )
+            continue;
         world = addEntity(world, enemy);
     }
 
@@ -39,11 +47,19 @@ export const createGame = () => {
         const dt = lastTime ? (time - lastTime) / 1000 : 0;
         lastTime = time;
 
-        const playerResult = applyPlayerInput(world, input, dt, moveTimer, character.id);
+        const playerResult = applyPlayerInput(
+            world,
+            input,
+            dt,
+            moveTimer,
+            character.id,
+        );
         world = updateWorld(playerResult.world, dt);
         moveTimer = playerResult.moveTimer;
 
-        document.body.innerHTML = renderToHtml(buildGrid(world, GRID_WIDTH, GRID_HEIGHT));
+        document.body.innerHTML = renderToHtml(
+            buildGrid(world, GRID_WIDTH, GRID_HEIGHT),
+        );
 
         input = endFrame(input);
         requestAnimationFrame(loop);
