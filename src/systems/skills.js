@@ -1,5 +1,5 @@
 import { resolveStat } from "./stats.js";
-import { removeHealth } from "./health.js";
+import { removeAmount } from "./health.js";
 import { applyMitigation } from "./damage.js";
 
 export const makeSkill = ({
@@ -10,8 +10,11 @@ export const makeSkill = ({
     cooldownRemaining = 0,
 } = {}) => ({ name, manaCost, cooldown, range, cooldownRemaining });
 
-export const canUse = (skill, caster) =>
-    skill.cooldownRemaining <= 0 && caster.mana.amount >= skill.manaCost;
+export const canUse = (skill, caster) => {
+    if (skill.cooldownRemaining > 0) return false;
+    if (!caster.mana) return true; // no mana pool: mana cost is irrelevant
+    return caster.mana.amount >= skill.manaCost;
+};
 
 export const updateSkill = (skill, dt) => ({
     ...skill,
@@ -40,12 +43,13 @@ export const cast = (world, casterId, skillIndex) => {
             if (e.id === casterId)
                 return {
                     ...e,
-                    mana: { ...e.mana, amount: e.mana.amount - skill.manaCost },
+                    mana: e.mana ? { ...e.mana, amount: e.mana.amount - skill.manaCost } : e.mana,
                     skills: e.skills.map((s, i) =>
                         i === skillIndex ? { ...s, cooldownRemaining: s.cooldown } : s,
                     ),
                 };
-            if (e.id === target.id) return { ...e, health: removeHealth(e.health, mitigated) };
+            if (e.id === target.id)
+                return { ...e, health: removeAmount(e.health, mitigated) };
             return e;
         }),
     };
