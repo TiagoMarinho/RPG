@@ -24,17 +24,35 @@ const inputHandler = new InputHandler();
 inputHandler.listen();
 
 let lastTime = 0;
+let moveTimer = 0;
+const MOVE_INTERVAL = 0.15;
 
-function update(dt) {
+function getDirection() {
     const up = actionsByName.get("moveUp");
     const left = actionsByName.get("moveLeft");
     const down = actionsByName.get("moveDown");
     const right = actionsByName.get("moveRight");
 
-    if (up.justPressed) --character.position.y;
-    if (left.justPressed) --character.position.x;
-    if (down.justPressed) ++character.position.y;
-    if (right.justPressed) ++character.position.x;
+    let dx = 0;
+    let dy = 0;
+    if (up.down) dy -= 1;
+    if (left.down) dx -= 1;
+    if (down.down) dy += 1;
+    if (right.down) dx += 1;
+    return { dx, dy };
+}
+
+function update(dt) {
+    moveTimer -= dt;
+
+    const { dx, dy } = getDirection();
+    const moving = dx !== 0 || dy !== 0;
+
+    if (moving && moveTimer <= 0) {
+        character.position.x += dx;
+        character.position.y += dy;
+        moveTimer = MOVE_INTERVAL;
+    }
 
     world.update(dt);
 }
