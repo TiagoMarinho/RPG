@@ -1,5 +1,5 @@
 import { resolveStat } from "./stats.js";
-import { removeAmount } from "./health.js";
+import { remove } from "./pool.js";
 import { applyMitigation } from "./damage.js";
 
 export const makeSkill = ({
@@ -22,12 +22,9 @@ export const updateSkill = (skill, dt) => ({
 });
 
 // Returns { world, effects } or null if the skill cannot be used / no target.
-export const cast = (world, casterId, skillIndex) => {
+export const cast = (world, casterId, skill) => {
     const caster = world.entities.find((e) => e.id === casterId);
-    if (!caster) return null;
-
-    const skill = caster.skills[skillIndex];
-    if (!skill || !canUse(skill, caster)) return null;
+    if (!caster || !canUse(skill, caster)) return null;
 
     const target = findTarget(caster, world, skill.range);
     if (!target) return null;
@@ -46,14 +43,14 @@ export const cast = (world, casterId, skillIndex) => {
                     mana: e.mana
                         ? { ...e.mana, amount: e.mana.amount - skill.manaCost }
                         : e.mana,
-                    skills: e.skills.map((s, i) =>
-                        i === skillIndex
+                    skills: e.skills.map((s) =>
+                        s.name === skill.name
                             ? { ...s, cooldownRemaining: s.cooldown }
                             : s,
                     ),
                 };
             if (e.id === target.id)
-                return { ...e, health: removeAmount(e.health, mitigated) };
+                return { ...e, health: remove(e.health, mitigated) };
             return e;
         }),
     };

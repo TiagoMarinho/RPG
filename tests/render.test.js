@@ -7,8 +7,14 @@ import { buildGrid, renderToHtml } from "../src/render/renderer.js";
 describe("render", () => {
     it("renderEntity by kind", () => {
         assert.equal(renderEntity({ kind: "character" }), "ME");
-        assert.equal(renderEntity({ kind: "enemy", health: { amount: 10 } }), "EE");
-        assert.equal(renderEntity({ kind: "enemy", health: { amount: 0 } }), "XX");
+        assert.equal(
+            renderEntity({ kind: "enemy", health: { amount: 10 } }),
+            "EE",
+        );
+        assert.equal(
+            renderEntity({ kind: "enemy", health: { amount: 0 } }),
+            "XX",
+        );
         assert.equal(renderEntity({ kind: "other" }), "??");
     });
 
@@ -28,7 +34,11 @@ describe("render", () => {
         const world = {
             entities: [
                 { kind: "character", position: { x: 0, y: 0 } },
-                { kind: "enemy", position: { x: 2, y: 1 }, health: { amount: 5 } },
+                {
+                    kind: "enemy",
+                    position: { x: 2, y: 1 },
+                    health: { amount: 5 },
+                },
             ],
         };
         const grid = buildGrid(world, 4, 3);

@@ -1,6 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { makeLeveling, levelOf, gainExperience } from "../src/systems/leveling.js";
+import {
+    makeLeveling,
+    levelOf,
+    gainExperience,
+} from "../src/systems/leveling.js";
 
 describe("leveling", () => {
     it("starts at min level with zero experience", () => {
@@ -9,7 +13,10 @@ describe("leveling", () => {
     });
 
     it("level is derived from experience", () => {
-        const leveling = makeLeveling({ experience: 1000, experiencePerLevel: 1000 });
+        const leveling = makeLeveling({
+            experience: 1000,
+            experiencePerLevel: 1000,
+        });
         assert.equal(levelOf(leveling), 2);
     });
 

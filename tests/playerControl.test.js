@@ -17,7 +17,13 @@ describe("applyPlayerInput", () => {
     it("moves the character when a direction is held and timer allows", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         const world = addEntity(makeWorld(), character);
-        const { world: next } = applyPlayerInput(world, input({ moveRight: { down: true } }), 0.1, 0, character.id);
+        const { world: next } = applyPlayerInput(
+            world,
+            input({ moveRight: { down: true } }),
+            0.1,
+            0,
+            character.id,
+        );
         assert.equal(next.entities[0].position.x, 6);
     });
 
@@ -36,9 +42,19 @@ describe("applyPlayerInput", () => {
     });
 
     it("attacks on justPressed", () => {
-        const character = makeCharacter({ x: 5, y: 5, baseStats: { damage: 10 } });
+        const character = makeCharacter({
+            x: 5,
+            y: 5,
+            baseStats: { damage: 10 },
+        });
         const world = addEntity(makeWorld(), character);
-        const { world: next } = applyPlayerInput(world, input({ attack: { justPressed: true } }), 0.1, 0, character.id);
+        const { world: next } = applyPlayerInput(
+            world,
+            input({ attack: { justPressed: true } }),
+            0.1,
+            0,
+            character.id,
+        );
         // No target in range: mana unchanged (attack skill manaCost 5, no cast)
         assert.equal(next.entities[0].mana.amount, character.mana.amount);
     });
@@ -46,7 +62,13 @@ describe("applyPlayerInput", () => {
     it("does not mutate the original world", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         const world = addEntity(makeWorld(), character);
-        applyPlayerInput(world, input({ moveRight: { down: true } }), 0.1, 0, character.id);
+        applyPlayerInput(
+            world,
+            input({ moveRight: { down: true } }),
+            0.1,
+            0,
+            character.id,
+        );
         assert.equal(world.entities[0].position.x, 5);
     });
 });

@@ -1,6 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { makeStats, resolveStat, applyBonus, clearBonus } from "../src/systems/stats.js";
+import {
+    makeStats,
+    resolveStat,
+    applyBonus,
+    clearBonus,
+} from "../src/systems/stats.js";
 
 describe("stats", () => {
     it("defaults missing base stats to 0", () => {
@@ -37,7 +42,11 @@ describe("stats", () => {
 
     it("bonus only picks up known stat keys", () => {
         const stats = makeStats({});
-        const withBonus = applyBonus(stats, "x", { damage: 4, miningPower: 9, value: 100 });
+        const withBonus = applyBonus(stats, "x", {
+            damage: 4,
+            miningPower: 9,
+            value: 100,
+        });
         assert.equal(resolveStat(withBonus, "damage"), 4);
     });
 });

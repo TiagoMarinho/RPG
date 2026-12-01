@@ -3,7 +3,13 @@ import assert from "node:assert/strict";
 import { makeSkill, canUse, updateSkill, cast } from "../src/systems/skills.js";
 import { makeStats } from "../src/systems/stats.js";
 
-function makeCasterEntity({ id = "c", mana = 50, damage = 10, x = 5, y = 5 } = {}) {
+function makeCasterEntity({
+    id = "c",
+    mana = 50,
+    damage = 10,
+    x = 5,
+    y = 5,
+} = {}) {
     return {
         id,
         kind: "character",
@@ -11,11 +17,19 @@ function makeCasterEntity({ id = "c", mana = 50, damage = 10, x = 5, y = 5 } = {
         stats: makeStats({ damage }),
         mana: { amount: mana },
         health: { amount: 100 },
-        skills: [makeSkill({ name: "attack", manaCost: 5, cooldown: 0.5, range: 1 })],
+        skills: [
+            makeSkill({ name: "attack", manaCost: 5, cooldown: 0.5, range: 1 }),
+        ],
     };
 }
 
-function makeEnemyEntity({ id = "e", x = 6, y = 5, defense = 0, health = 30 } = {}) {
+function makeEnemyEntity({
+    id = "e",
+    x = 6,
+    y = 5,
+    defense = 0,
+    health = 30,
+} = {}) {
     return {
         id,
         kind: "enemy",
@@ -26,6 +40,12 @@ function makeEnemyEntity({ id = "e", x = 6, y = 5, defense = 0, health = 30 } = 
 }
 
 const worldOf = (...entities) => ({ entities });
+
+// cast the caster's first skill, matching the new cast(world, id, skill) signature
+const castFirst = (world, casterId) => {
+    const caster = world.entities.find((e) => e.id === casterId);
+    return cast(world, casterId, caster.skills[0]);
+};
 
 describe("skills", () => {
     it("canUse is true when ready and mana sufficient", () => {
@@ -50,47 +70,62 @@ describe("skills", () => {
     });
 
     it("cast deals mitigated damage to nearest target in range", () => {
-        const world = worldOf(makeCasterEntity({ damage: 15 }), makeEnemyEntity());
-        const result = cast(world, "c", 0);
+        const world = worldOf(
+            makeCasterEntity({ damage: 15 }),
+            makeEnemyEntity(),
+        );
+        const result = castFirst(world, "c");
         assert.equal(result.effects[0].damage, 15);
         const target = result.world.entities.find((e) => e.id === "e");
         assert.equal(target.health.amount, 15);
     });
 
     it("cast consumes mana and sets cooldown on the caster", () => {
-        const world = worldOf(makeCasterEntity({ damage: 15 }), makeEnemyEntity());
-        const result = cast(world, "c", 0);
+        const world = worldOf(
+            makeCasterEntity({ damage: 15 }),
+            makeEnemyEntity(),
+        );
+        const result = castFirst(world, "c");
         const caster = result.world.entities.find((e) => e.id === "c");
         assert.equal(caster.mana.amount, 45);
         assert.equal(caster.skills[0].cooldownRemaining, 0.5);
     });
 
     it("cast respects target defense", () => {
-        const world = worldOf(makeCasterEntity({ damage: 15 }), makeEnemyEntity({ defense: 5 }));
-        const result = cast(world, "c", 0);
+        const world = worldOf(
+            makeCasterEntity({ damage: 15 }),
+            makeEnemyEntity({ defense: 5 }),
+        );
+        const result = castFirst(world, "c");
         assert.equal(result.effects[0].damage, 10);
     });
 
     it("cast returns null when target out of range", () => {
-        const world = worldOf(makeCasterEntity(), makeEnemyEntity({ x: 10, y: 10 }));
-        assert.equal(cast(world, "c", 0), null);
+        const world = worldOf(
+            makeCasterEntity(),
+            makeEnemyEntity({ x: 10, y: 10 }),
+        );
+        assert.equal(castFirst(world, "c"), null);
     });
 
     it("cast does not target self", () => {
         const world = worldOf(makeCasterEntity());
-        assert.equal(cast(world, "c", 0), null);
+        assert.equal(castFirst(world, "c"), null);
     });
 
     it("cast returns null when on cooldown", () => {
         const caster = makeCasterEntity();
         caster.skills[0] = { ...caster.skills[0], cooldownRemaining: 0.5 };
         const world = worldOf(caster, makeEnemyEntity());
-        assert.equal(cast(world, "c", 0), null);
+        assert.equal(castFirst(world, "c"), null);
     });
 
     it("cast does not mutate the original world", () => {
-        const world = worldOf(makeCasterEntity({ damage: 15 }), makeEnemyEntity({ health: 30 }));
-        cast(world, "c", 0);
+        const world = worldOf(
+            makeCasterEntity({ damage: 15 }),
+            makeEnemyEntity({ health: 30 }),
+        );
+        castFirst(world, "c");
         const target = world.entities.find((e) => e.id === "e");
         assert.equal(target.health.amount, 30);
     });

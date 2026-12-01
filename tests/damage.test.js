@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { applyMitigation } from "../src/systems/damage.js";
+import { applyMitigation, isDead } from "../src/systems/damage.js";
 
 describe("damage", () => {
     it("mitigates damage by defense", () => {
@@ -13,5 +13,10 @@ describe("damage", () => {
 
     it("defaults defense to 0", () => {
         assert.equal(applyMitigation(10), 10);
+    });
+
+    it("isDead is true when health pool is empty", () => {
+        assert.ok(isDead({ health: { amount: 0 } }));
+        assert.ok(!isDead({ health: { amount: 1 } }));
     });
 });

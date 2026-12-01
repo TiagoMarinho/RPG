@@ -1,6 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { makeInputState, pressKey, releaseKey, endFrame } from "../src/input.js";
+import {
+    makeInputState,
+    pressKey,
+    releaseKey,
+    endFrame,
+} from "../src/input.js";
 
 describe("input", () => {
     it("pressKey sets down and justPressed", () => {

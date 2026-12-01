@@ -5,6 +5,9 @@ const MOVE_INTERVAL = 0.15;
 // Applies the player's movement and attack intent to the world.
 // Returns { world, moveTimer } with a new world and the updated movement cooldown.
 export const applyPlayerInput = (world, input, dt, moveTimer, characterId) => {
+    const character = world.entities.find((e) => e.id === characterId);
+    if (!character) return { world, moveTimer };
+
     let newWorld = world;
     let newTimer = Math.max(0, moveTimer - dt);
 
@@ -34,8 +37,8 @@ export const applyPlayerInput = (world, input, dt, moveTimer, characterId) => {
         newTimer = MOVE_INTERVAL;
     }
 
-    if (input.attack?.justPressed) {
-        const result = cast(newWorld, characterId, 0);
+    if (input.attack?.justPressed && character.skills[0]) {
+        const result = cast(newWorld, characterId, character.skills[0]);
         if (result) newWorld = result.world;
     }
 

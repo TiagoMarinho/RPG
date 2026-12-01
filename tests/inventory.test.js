@@ -1,6 +1,11 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { makeInventory, addItem, removeItem, countItem } from "../src/systems/inventory.js";
+import {
+    makeInventory,
+    addItem,
+    removeItem,
+    countItem,
+} from "../src/systems/inventory.js";
 
 const sword = { id: "sword", name: "Sword", isStackable: false };
 const crystal = { id: "crystal", name: "Crystal", isStackable: true };
@@ -31,7 +36,11 @@ describe("inventory", () => {
     it("reports overflow when inventory is full", () => {
         let inv = makeInventory();
         for (let i = 0; i < 20; i++) {
-            inv = addItem(inv, { id: `item${i}`, isStackable: false }, 1).inventory;
+            inv = addItem(
+                inv,
+                { id: `item${i}`, isStackable: false },
+                1,
+            ).inventory;
         }
         const { overflow } = addItem(inv, sword, 1);
         assert.equal(overflow, 1);
