@@ -1,4 +1,5 @@
 import { clamp } from '../utilities/math.js'
+import EventEmitter from '../utilities/EventEmitter.js'
 
 const defaults = {
 	EXPERIENCE_PER_LEVEL: 1000,
@@ -10,9 +11,9 @@ export default class LevelingSystem {
 
 	#experience
 	#level // fractional
-	emitter = new EventTarget()
+	emitter = new EventEmitter()
 
-	static events = {
+	static EVENTS = {
 		LEVEL_CHANGED: 'level changed',
 	}
 
@@ -48,7 +49,7 @@ export default class LevelingSystem {
 			return
 
 		const eventData = { oldLevel, newLevel: this.level }
-		this.emitter.emit(LevelingSystem.events.LEVEL_CHANGED, eventData)
+		this.emitter.emit(LevelingSystem.EVENTS.LEVEL_CHANGED, eventData)
 	}
 
 	getLevelFromExperience (experience = this.#experience) {

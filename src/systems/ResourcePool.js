@@ -1,4 +1,5 @@
 import { clamp } from '../utilities/math.js'
+import EventEmitter from '../utilities/EventEmitter.js'
 
 const defaults = {
 	MAX: 100,
@@ -8,7 +9,7 @@ export default class ResourcePool {
 	#amount = defaults.MAX
 	#max = defaults.MAX
 	#min = 0
-	emitter = new EventTarget()
+	emitter = new EventEmitter()
 
 	static EVENTS = {
 		POOL_CHANGED: 'pool changed',
@@ -26,8 +27,8 @@ export default class ResourcePool {
 		const oldAmount = this.#amount
 		this.#amount = clamp(newAmount, this.#min, this.max)
 
-		if (this.#amount !== oldAmount) 
-			this.emitter.emit(this.events.POOL_CHANGED, { oldAmount, newAmount: this.#amount })
+		if (this.#amount !== oldAmount)
+			this.emitter.emit(ResourcePool.EVENTS.POOL_CHANGED, { oldAmount, newAmount: this.#amount })
 	}
 
 	get max () {
