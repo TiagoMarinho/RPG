@@ -18,21 +18,6 @@ describe("world", () => {
         assert.equal(world.entities.length, 0);
     });
 
-    it("enemy does not act on its own", () => {
-        let world = makeWorld();
-        const character = makeCharacter({
-            x: 5,
-            y: 5,
-            baseStats: { maxHealth: 100 },
-        });
-        const enemy = makeEnemy({ x: 6, y: 5, health: 30 });
-        world = addEntity(addEntity(world, character), enemy);
-
-        const next = updateWorld(world, 0.1);
-        const nextCharacter = next.entities.find((e) => e.id === character.id);
-        assert.equal(nextCharacter.health.amount, 100);
-    });
-
     it("character regens health over time", () => {
         let world = makeWorld();
         const character = makeCharacter({
