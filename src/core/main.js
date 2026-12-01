@@ -4,21 +4,21 @@ import RenderEngine from "../engine/RenderEngine.js";
 import Grid from "../engine/Grid.js";
 import InputHandler, { actionsByName } from "../systems/InputHandler.js";
 import Entity from "../entities/Entity.js";
+import World from "../world/World.js";
 
 const character = new Character();
 character.position = { x: 0, y: 0 };
 
+const world = new World();
+world.add(character);
+for (let i = 0; i < 20; i++) {
+    const entity = new Entity();
+    entity.position = { x: getRandomInt(0, 49), y: getRandomInt(0, 24) };
+    world.add(entity);
+}
+
 const grid = new Grid(50, 25);
 const renderer = new RenderEngine();
-
-const entities = [
-    ...Array.from({ length: 20 }, () => {
-        const entity = new Entity();
-        entity.position = { x: getRandomInt(0, 49), y: getRandomInt(0, 24) };
-        return entity;
-    }),
-    character,
-];
 
 const inputHandler = new InputHandler();
 inputHandler.listen();
@@ -35,11 +35,13 @@ function update(dt) {
     if (left.justPressed) --character.position.x;
     if (down.justPressed) ++character.position.y;
     if (right.justPressed) ++character.position.x;
+
+    world.update(dt);
 }
 
 function render() {
     grid.clear();
-    for (const entity of entities)
+    for (const entity of world.entities)
         grid.set(entity.position.x, entity.position.y, entity.render());
     document.body.innerHTML = renderer.render(grid);
 }
