@@ -1,12 +1,15 @@
 {
-  "name": "rpg",
-  "version": "1.0.0",
-  "description": "",
-  "main": "src/core/main.js",
-  "type": "module",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "author": "",
-  "license": "ISC"
+    "name": "rpg",
+    "version": "1.0.0",
+    "description": "",
+    "main": "src/core/main.js",
+    "type": "module",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "author": "",
+    "license": "ISC",
+    "devDependencies": {
+        "prettier": "^3.10.1"
+    }
 }
