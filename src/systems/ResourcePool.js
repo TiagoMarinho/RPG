@@ -1,22 +1,20 @@
 import { clamp } from "../utilities/math.js";
 import EventEmitter from "../utilities/EventEmitter.js";
 
-const defaults = {
-    MAX: 100,
-};
-
 export default class ResourcePool {
-    #amount = defaults.MAX;
-    #max = defaults.MAX;
-    #min = 0;
+    #amount;
+    #max;
+    #min;
     emitter = new EventEmitter();
 
     static EVENTS = {
         POOL_CHANGED: "pool changed",
     };
 
-    constructor(max = defaults.MAX) {
+    constructor(max, min = 0, initial = max) {
         this.max = max;
+        this.#min = min;
+        this.#amount = clamp(initial, min, max);
     }
 
     get amount() {
@@ -39,8 +37,24 @@ export default class ResourcePool {
     }
 
     set max(newMax) {
+        if (this.#max === 0) {
+            this.#max = newMax;
+            return;
+        }
         this.#amount *= newMax / this.#max;
         this.#max = newMax;
+    }
+
+    add(amount) {
+        const before = this.amount;
+        this.amount += amount;
+        return this.amount - before;
+    }
+
+    remove(amount) {
+        const before = this.amount;
+        this.amount -= amount;
+        return before - this.amount;
     }
 
     isEmpty() {
@@ -53,5 +67,9 @@ export default class ResourcePool {
 
     fill() {
         this.amount = this.max;
+    }
+
+    drain() {
+        this.amount = this.#min;
     }
 }
