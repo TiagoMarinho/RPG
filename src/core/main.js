@@ -20,33 +20,33 @@ const entities = [
     character,
 ];
 
-const gameLoop = () => {
-    if (actionsByName.get("moveUp").active) {
-        --character.position.y;
-        actionsByName.get("moveUp").active = false;
-    }
-    if (actionsByName.get("moveLeft").active) {
-        --character.position.x;
-        actionsByName.get("moveLeft").active = false;
-    }
-    if (actionsByName.get("moveDown").active) {
-        ++character.position.y;
-        actionsByName.get("moveDown").active = false;
-    }
-    if (actionsByName.get("moveRight").active) {
-        ++character.position.x;
-        actionsByName.get("moveRight").active = false;
-    }
+const inputHandler = new InputHandler();
+inputHandler.listen();
 
+function update() {
+    const up = actionsByName.get("moveUp");
+    const left = actionsByName.get("moveLeft");
+    const down = actionsByName.get("moveDown");
+    const right = actionsByName.get("moveRight");
+
+    if (up.justPressed) --character.position.y;
+    if (left.justPressed) --character.position.x;
+    if (down.justPressed) ++character.position.y;
+    if (right.justPressed) ++character.position.x;
+}
+
+function render() {
     grid.clear();
     for (const entity of entities)
         grid.set(entity.position.x, entity.position.y, entity.render());
-
     document.body.innerHTML = renderer.render(grid);
-    requestAnimationFrame(gameLoop);
-};
+}
 
-const inputHandler = new InputHandler();
-inputHandler.listen();
+function gameLoop() {
+    update();
+    render();
+    inputHandler.endFrame();
+    requestAnimationFrame(gameLoop);
+}
 
 gameLoop();

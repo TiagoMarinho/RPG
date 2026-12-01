@@ -1,50 +1,65 @@
 import keybinds from "../data/keybinds.json" with { type: "json" };
 
-class BindableAction {
-    active = false;
+class Action {
+    name;
+    down = false;
+    justPressed = false;
+    justReleased = false;
+
     constructor(name) {
         this.name = name;
     }
+
+    press() {
+        if (this.down) return;
+        this.down = true;
+        this.justPressed = true;
+    }
+
+    release() {
+        if (!this.down) return;
+        this.down = false;
+        this.justReleased = true;
+    }
+
+    endFrame() {
+        this.justPressed = false;
+        this.justReleased = false;
+    }
 }
 
-const bindings = keybinds.map((binding) => ({
-    ...binding,
-    action: new BindableAction(binding.name),
-}));
+const actions = keybinds.map((binding) => new Action(binding.name));
 
-export const actionsByKey = new Map(
-    bindings
-        .map((binding) => binding.keys.map((key) => [key, binding.action]))
-        .flat(),
-);
+const actionsByKey = new Map();
+for (const binding of keybinds) {
+    const action = actions.find((a) => a.name === binding.name);
+    for (const key of binding.keys) actionsByKey.set(key, action);
+}
 
-export const actionsByName = new Map(
-    bindings.map((binding) => [binding.name, binding.action]),
-);
+const actionsByName = new Map(actions.map((a) => [a.name, a]));
+
+export { actionsByKey, actionsByName };
 
 export default class InputHandler {
+    constructor() {
+        this.actions = actions;
+    }
+
     listen() {
         window.addEventListener("keydown", (e) => {
-            const keyName = e.key;
-            console.log(`user pressed "${keyName}"`);
-
-            const action = actionsByKey.get(keyName);
-
+            const action = actionsByKey.get(e.key);
             if (!action) return;
-
-            action.active = performance.now();
-            console.log(`action: ${action.name}`);
+            action.press();
         });
+
         window.addEventListener("keyup", (e) => {
-            const keyName = e.key;
-            console.log(`user released "${keyName}"`);
-
-            const action = actionsByKey.get(keyName);
-
+            const action = actionsByKey.get(e.key);
             if (!action) return;
-
-            action.active = false;
-            console.log(`action: ${action.name}`);
+            action.release();
         });
+    }
+
+    endFrame() {
+        for (const action of this.actions) action.endFrame();
     }
 }
