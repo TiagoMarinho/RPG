@@ -10,12 +10,16 @@ const GRID_HEIGHT = 25;
 const ENEMY_COUNT = 8;
 const SPAWN_MIN = 3;
 const SPAWN_MAX = 12;
+const MS_PER_SECOND = 1000;
+
+const CHARACTER_START = { x: 5, y: 5 };
+const CHARACTER_STATS = { maxHealth: 100, maxMana: 50, damage: 10 };
 
 export const createGame = () => {
     const character = makeCharacter({
-        x: 5,
-        y: 5,
-        baseStats: { maxHealth: 100, maxMana: 50, damage: 10 },
+        x: CHARACTER_START.x,
+        y: CHARACTER_START.y,
+        baseStats: CHARACTER_STATS,
     });
 
     let world = makeWorld();
@@ -44,7 +48,7 @@ export const createGame = () => {
     window.addEventListener("keyup", onKey(false));
 
     const loop = (time) => {
-        const dt = lastTime ? (time - lastTime) / 1000 : 0;
+        const dt = lastTime ? (time - lastTime) / MS_PER_SECOND : 0;
         lastTime = time;
 
         const playerResult = applyPlayerInput(

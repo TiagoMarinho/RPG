@@ -1,10 +1,16 @@
-import { makeStats } from "../systems/stats.js";
+import { makeStats, resolveStat } from "../systems/stats.js";
 import { makeSkill } from "../systems/skills.js";
 import { makeInventory } from "../systems/inventory.js";
 import { makeLeveling } from "../systems/leveling.js";
 import { makePool, add, clampToMax } from "../systems/pool.js";
-import { resolveStat } from "../systems/stats.js";
 import { nextEntityId } from "../util/id.js";
+
+const DEFAULT_MAX_HEALTH = 100;
+const DEFAULT_MAX_MANA = 50;
+
+const ATTACK_MANA_COST = 5;
+const ATTACK_COOLDOWN = 0.5;
+const ATTACK_RANGE = 1;
 
 export const makeCharacter = ({ x = 0, y = 0, baseStats = {} } = {}) => {
     const stats = makeStats(baseStats);
@@ -13,11 +19,9 @@ export const makeCharacter = ({ x = 0, y = 0, baseStats = {} } = {}) => {
         kind: "character",
         position: { x, y },
         stats,
-        health: makePool(stats.base.maxHealth || 100),
-        mana: makePool(stats.base.maxMana || 50),
-        skills: [
-            makeSkill({ name: "attack", manaCost: 5, cooldown: 0.5, range: 1 }),
-        ],
+        health: makePool(stats.base.maxHealth || DEFAULT_MAX_HEALTH),
+        mana: makePool(stats.base.maxMana || DEFAULT_MAX_MANA),
+        skills: [makeAttackSkill()],
         inventory: makeInventory(),
         leveling: makeLeveling(),
         gold: 0,
@@ -39,3 +43,11 @@ export const updateCharacter = (entity, dt, world) => ({
     },
     world,
 });
+
+export const makeAttackSkill = () =>
+    makeSkill({
+        name: "attack",
+        manaCost: ATTACK_MANA_COST,
+        cooldown: ATTACK_COOLDOWN,
+        range: ATTACK_RANGE,
+    });
