@@ -34,3 +34,17 @@
     ```
 - If you reach for `else`, try inverting the condition and returning first.
 - A tight single-expression `if/else` is acceptable when inverting would hurt clarity.
+
+## Function arguments
+
+- Avoid passing object literals as makeshift "named parameters". Prefer positional parameters.
+
+## Workflow
+
+- Always run prettier after finishing each task.
+
+## Commit messages
+
+- Imperative mood: "add", "remove", "extract" — not "added", "adds".
+- Lowercase first letter, no trailing period.
+- One concise line. If a commit covers several related changes, join them with commas ("rename pool, split world update by kind").
