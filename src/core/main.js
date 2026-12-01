@@ -23,7 +23,9 @@ const entities = [
 const inputHandler = new InputHandler();
 inputHandler.listen();
 
-function update() {
+let lastTime = 0;
+
+function update(dt) {
     const up = actionsByName.get("moveUp");
     const left = actionsByName.get("moveLeft");
     const down = actionsByName.get("moveDown");
@@ -42,11 +44,14 @@ function render() {
     document.body.innerHTML = renderer.render(grid);
 }
 
-function gameLoop() {
-    update();
+function gameLoop(time) {
+    const dt = lastTime ? (time - lastTime) / 1000 : 0;
+    lastTime = time;
+
+    update(dt);
     render();
     inputHandler.endFrame();
     requestAnimationFrame(gameLoop);
 }
 
-gameLoop();
+requestAnimationFrame(gameLoop);
