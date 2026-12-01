@@ -1,26 +1,26 @@
 import Character from "../entities/Character.js";
 import { getRandomInt } from "../utilities/random.js";
 import RenderEngine from "../engine/RenderEngine.js";
+import Grid from "../engine/Grid.js";
 import InputHandler, { actionsByName } from "../systems/InputHandler.js";
 import Entity from "../entities/Entity.js";
 
 const character = new Character();
 character.position = { x: 0, y: 0 };
-const renderEngine = new RenderEngine();
-const entities = new Array(20).fill(null).map((_) => {
-    const entity = new Entity();
-    entity.position = { x: getRandomInt(0, 49), y: getRandomInt(0, 24) };
-    entity.ASCII_REPRESENTATION = " ?";
-    return entity;
-});
-entities.push(character);
 
-const main = async () => {
-    gameLoop();
-};
+const grid = new Grid(50, 25);
+const renderer = new RenderEngine();
 
-const gameLoop = (_) => {
-    //console.clear()
+const entities = [
+    ...Array.from({ length: 20 }, () => {
+        const entity = new Entity();
+        entity.position = { x: getRandomInt(0, 49), y: getRandomInt(0, 24) };
+        return entity;
+    }),
+    character,
+];
+
+const gameLoop = () => {
     if (actionsByName.get("moveUp").active) {
         --character.position.y;
         actionsByName.get("moveUp").active = false;
@@ -37,11 +37,16 @@ const gameLoop = (_) => {
         ++character.position.x;
         actionsByName.get("moveRight").active = false;
     }
-    document.body.innerHTML = renderEngine.getASCIIRender(entities);
-    requestAnimationFrame(main);
+
+    grid.clear();
+    for (const entity of entities)
+        grid.set(entity.position.x, entity.position.y, entity.render());
+
+    document.body.innerHTML = renderer.render(grid);
+    requestAnimationFrame(gameLoop);
 };
 
 const inputHandler = new InputHandler();
 inputHandler.listen();
 
-main();
+gameLoop();
