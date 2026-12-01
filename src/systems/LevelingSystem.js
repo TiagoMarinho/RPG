@@ -41,12 +41,10 @@ export default class LevelingSystem {
         const oldLevel = this.level;
 
         this.#experience = experience;
-        const newLevel = this.getLevelFromExperience(experience);
-        this.#level = clamp(newLevel, this.MINIMUM_LEVEL, this.MAXIMUM_LEVEL);
+        const rawLevel = this.getLevelFromExperience(experience);
+        this.#level = clamp(rawLevel, this.MINIMUM_LEVEL, this.MAXIMUM_LEVEL);
 
-        if (newLevel === oldLevel)
-            // don't emit event if experience didn't actually change
-            return;
+        if (this.level === oldLevel) return;
 
         const eventData = { oldLevel, newLevel: this.level };
         this.emitter.emit(LevelingSystem.EVENTS.LEVEL_CHANGED, eventData);
