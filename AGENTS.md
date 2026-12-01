@@ -25,12 +25,12 @@
 ## Control flow: prefer early returns over `else`
 
 - Strongly avoid `else`. Use early returns, guards, and flat structure.
-  ```js
-  function process (input) {
-      if (!input) return null
-      if (input.invalid) return fallback
-      // main path, unindented
-  }
-  ```
+    ```js
+    function process(input) {
+        if (!input) return null;
+        if (input.invalid) return fallback;
+        // main path, unindented
+    }
+    ```
 - If you reach for `else`, try inverting the condition and returning first.
 - A tight single-expression `if/else` is acceptable when inverting would hurt clarity.

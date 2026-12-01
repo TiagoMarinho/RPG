@@ -1,55 +1,50 @@
-import keybinds from '../data/keybinds.json' with { type: "json" }
+import keybinds from "../data/keybinds.json" with { type: "json" };
 
 class BindableAction {
-	active = false
-	constructor (name) {
-		this.name = name
-	}
+    active = false;
+    constructor(name) {
+        this.name = name;
+    }
 }
 
-const bindings = keybinds.map(binding => ({
-	...binding,
-	action: new BindableAction(binding.name)
-}))
+const bindings = keybinds.map((binding) => ({
+    ...binding,
+    action: new BindableAction(binding.name),
+}));
 
 export const actionsByKey = new Map(
-	bindings.map(binding => 
-		binding.keys.map(key => [
-			key, binding.action
-		])
-	).flat()
-)
+    bindings
+        .map((binding) => binding.keys.map((key) => [key, binding.action]))
+        .flat(),
+);
 
 export const actionsByName = new Map(
-	bindings.map(binding => [binding.name, binding.action])
-)
+    bindings.map((binding) => [binding.name, binding.action]),
+);
 
 export default class InputHandler {
-	listen () {
-		
-		window.addEventListener('keydown', e => {
-			const keyName = e.key
-			console.log(`user pressed "${keyName}"`)
+    listen() {
+        window.addEventListener("keydown", (e) => {
+            const keyName = e.key;
+            console.log(`user pressed "${keyName}"`);
 
-			const action = actionsByKey.get(keyName)
-			
-			if (!action)
-				return
+            const action = actionsByKey.get(keyName);
 
-			action.active = performance.now()
-			console.log(`action: ${action.name}`)
-		})
-		window.addEventListener('keyup', e => {
-			const keyName = e.key
-			console.log(`user released "${keyName}"`)
+            if (!action) return;
 
-			const action = actionsByKey.get(keyName)
-			
-			if (!action)
-				return
+            action.active = performance.now();
+            console.log(`action: ${action.name}`);
+        });
+        window.addEventListener("keyup", (e) => {
+            const keyName = e.key;
+            console.log(`user released "${keyName}"`);
 
-			action.active = false
-			console.log(`action: ${action.name}`)
-		})
-	}
+            const action = actionsByKey.get(keyName);
+
+            if (!action) return;
+
+            action.active = false;
+            console.log(`action: ${action.name}`);
+        });
+    }
 }

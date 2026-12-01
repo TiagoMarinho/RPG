@@ -5,19 +5,20 @@ This is a collaborative, open-ended project to build an RPG by randomly adding f
 Feel free to fork, clone, and contribute in any way you see fit.
 
 ## **Table of Contents**
+
 1. [Project Overview](#project-overview)
-4. [How to Contribute](#how-to-contribute)
-5. [Guidelines](#guidelines)
-6. [Setting Up the Project](#setting-up-the-project)
-7. [License](#license)
+2. [How to Contribute](#how-to-contribute)
+3. [Guidelines](#guidelines)
+4. [Setting Up the Project](#setting-up-the-project)
+5. [License](#license)
 
 ## **Project Overview**
 
 The RPG project is an experimental and open-ended RPG game designed to be extended with random features. Focus is on:
+
 - Keeping the code clean and modular
 - Ensuring contributors can easily add their own features
 - Encouraging creativity with no predefined goals
-
 
 ## **How to Contribute**
 
@@ -37,23 +38,26 @@ The RPG project is an experimental and open-ended RPG game designed to be extend
 ## **Setting Up the Project**
 
 ### Prerequisites:
+
 - Node.js and npm installed
 
 ### Installation:
+
 1. Clone the repository:
-   ```bash
-   git clone https://github.com/TiagoMarinho/rpg.git
-   cd rpg
-   ```
+
+    ```bash
+    git clone https://github.com/TiagoMarinho/rpg.git
+    cd rpg
+    ```
 
 2. Install dependencies:
-   ```bash
-   npm install
-   ```
+
+    ```bash
+    npm install
+    ```
 
 3. Start hacking away! There are no specific rules — build whatever comes to mind.
 
 ## **License**
 
 This project is open-source and available under the [MIT License](LICENSE). Feel free to use the code in your own projects or modify it as you wish.
-
