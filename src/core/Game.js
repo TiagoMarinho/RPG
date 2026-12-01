@@ -92,6 +92,13 @@ export default class Game {
             this.character.tryUseSkill(0, this.world);
 
         this.world.update(dt);
+        this.#removeDead();
+    }
+
+    #removeDead() {
+        for (const entity of [...this.world.entities]) {
+            if (entity.health?.isEmpty()) this.world.remove(entity);
+        }
     }
 
     render() {

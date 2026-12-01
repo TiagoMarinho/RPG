@@ -20,6 +20,15 @@ function makeWorld(entities = []) {
     return { entities: [makeCaster(), ...entities] };
 }
 
+function makeHealth(amount = 100) {
+    return {
+        amount,
+        remove(n) {
+            this.amount -= n;
+        },
+    };
+}
+
 describe("Skill", () => {
     it("canUse returns true when ready and mana is sufficient", () => {
         const skill = new Skill({ name: "test", manaCost: 5, cooldown: 1 });
@@ -80,12 +89,7 @@ describe("AttackSkill", () => {
         const target = {
             position: { x: 6, y: 5 },
             stats: { defense: 0 },
-            health: {
-                amount: 100,
-                remove(n) {
-                    this.amount -= n;
-                },
-            },
+            health: makeHealth(100),
         };
         const world = { entities: [caster, target] };
 
@@ -100,12 +104,7 @@ describe("AttackSkill", () => {
         const target = {
             position: { x: 6, y: 5 },
             stats: { defense: 5 },
-            health: {
-                amount: 100,
-                remove(n) {
-                    this.amount -= n;
-                },
-            },
+            health: makeHealth(100),
         };
         const world = { entities: [caster, target] };
 
@@ -120,12 +119,7 @@ describe("AttackSkill", () => {
         const target = {
             position: { x: 6, y: 5 },
             stats: { defense: 10 },
-            health: {
-                amount: 100,
-                remove(n) {
-                    this.amount -= n;
-                },
-            },
+            health: makeHealth(100),
         };
         const world = { entities: [caster, target] };
 
@@ -149,12 +143,7 @@ describe("AttackSkill", () => {
         const caster = makeCaster({ damage: 10 });
         const farTarget = {
             position: { x: 10, y: 10 },
-            health: {
-                amount: 100,
-                remove(n) {
-                    this.amount -= n;
-                },
-            },
+            health: makeHealth(100),
         };
         const world = { entities: [caster, farTarget] };
 
@@ -165,12 +154,7 @@ describe("AttackSkill", () => {
     it("does not target self", () => {
         const skill = new AttackSkill();
         const caster = makeCaster({ damage: 10 });
-        caster.health = {
-            amount: 100,
-            remove(n) {
-                this.amount -= n;
-            },
-        };
+        caster.health = makeHealth(100);
         const world = { entities: [caster] };
 
         const result = skill.execute(caster, world);

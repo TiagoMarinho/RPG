@@ -1,4 +1,5 @@
 import Skill from "./Skill.js";
+import { applyMitigation } from "./damage.js";
 
 export default class AttackSkill extends Skill {
     constructor(config = {}) {
@@ -15,10 +16,9 @@ export default class AttackSkill extends Skill {
         const target = this.#findTarget(caster, world);
         if (!target) return null;
 
-        const damage = caster.stats.damage;
-        const mitigated = Math.max(0, damage - target.stats.defense);
-        target.health.remove(mitigated);
-        return { target, damage: mitigated };
+        const damage = applyMitigation(caster.stats.damage, target.stats?.defense ?? 0);
+        target.health.remove(damage);
+        return { target, damage };
     }
 
     #findTarget(caster, world) {
