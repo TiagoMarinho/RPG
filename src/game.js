@@ -1,45 +1,22 @@
-import { makeCharacter } from "./entities/character.js";
-import { makeEnemy } from "./entities/enemy.js";
-import { makeWorld, addEntity, updateWorld } from "./world.js";
-import { makeMap, isOccupied } from "./systems/map.js";
+import { createWorld } from "./systems/spawn.js";
+import { updateWorld } from "./world.js";
 import { applyPlayerInput } from "./playerControl.js";
 import { buildGrid, renderToCanvas } from "./render/renderer.js";
+import { computeViewport } from "./render/camera.js";
 import { makeInputState, pressKey, releaseKey, endFrame } from "./input.js";
-import {
-    spawn,
-    character as characterConfig,
-    camera,
-    map as mapConfig,
-} from "./config.js";
+import { camera } from "./config.js";
 
 const MS_PER_SECOND = 1000;
 
 export const createGame = () => {
-    const character = makeCharacter({
-        x: characterConfig.start.x,
-        y: characterConfig.start.y,
-        baseStats: characterConfig.stats,
-    });
-
-    let world = makeWorld();
-    world = { ...world, map: makeMap() };
-    world = addEntity(world, character);
-    for (let i = 0; i < spawn.enemyCount; i++) {
-        const enemy = makeEnemy({
-            x: randInt(1, mapConfig.width - 2),
-            y: randInt(1, mapConfig.height - 2),
-        });
-        if (isOccupied(world.entities, enemy.position.x, enemy.position.y))
-            continue;
-        world = addEntity(world, enemy);
-    }
+    const { world: initialWorld, character } = createWorld();
+    let world = initialWorld;
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
     const cellSize = camera.cellSize;
     const fontSize = Math.floor(cellSize * 0.85);
-    const font = `${fontSize}px "Courier New", monospace`;
-    ctx.font = font;
+    ctx.font = `${fontSize}px "Courier New", monospace`;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
     document.body.appendChild(canvas);
@@ -77,16 +54,22 @@ export const createGame = () => {
         world = updateWorld(playerResult.world, dt);
         moveAccumulator = playerResult.moveAccumulator;
 
-        const width = Math.ceil(window.innerWidth / cellSize);
-        const height = Math.ceil(window.innerHeight / cellSize);
         const player = world.entities.find((e) => e.id === character.id);
-        const originX = player.position.x - Math.floor(width / 2);
-        const originY = player.position.y - Math.floor(height / 2);
+        const vp = computeViewport(
+            player.position.x,
+            player.position.y,
+            window.innerWidth,
+            window.innerHeight,
+        );
 
-        const grid = buildGrid(world, width, height, originX, originY);
-        const offsetX = (window.innerWidth - width * cellSize) / 2;
-        const offsetY = (window.innerHeight - height * cellSize) / 2;
-        renderToCanvas(ctx, grid, cellSize, offsetX, offsetY);
+        const grid = buildGrid(
+            world,
+            vp.width,
+            vp.height,
+            vp.originX,
+            vp.originY,
+        );
+        renderToCanvas(ctx, grid, vp.cellSize, vp.offsetX, vp.offsetY);
 
         input = endFrame(input);
         requestAnimationFrame(loop);
@@ -95,5 +78,3 @@ export const createGame = () => {
 
     return { getWorld: () => world };
 };
-
-const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
