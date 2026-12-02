@@ -2,6 +2,7 @@ import defaults from "./data/defaults.json" with { type: "json" };
 
 export const {
     grid,
+    map,
     spawn,
     character,
     enemy,
