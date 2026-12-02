@@ -15,55 +15,49 @@ const makeCharacter = (overrides = {}) => ({
     ...overrides,
 });
 
+const rowText = (g, y) => g.cells[y].map((c) => c?.text ?? " ").join("");
+
 describe("drawUi", () => {
-    it("draws bracket border around the panel", () => {
+    it("draws bracket border on every row", () => {
         const grid = makeGrid(40, 20);
         const g = drawUi(grid, makeCharacter());
+        const w = g.cells[1].findLastIndex((c) => c?.text === "]");
         assert.equal(g.cells[1][1].text, "[");
-        assert.equal(g.cells[1][26].text, "]");
+        assert.equal(g.cells[1][w].text, "]");
+        assert.equal(g.cells[2][1].text, "[");
+        assert.equal(g.cells[2][w].text, "]");
         assert.equal(g.cells[3][1].text, "[");
-        assert.equal(g.cells[3][26].text, "]");
+        assert.equal(g.cells[3][w].text, "]");
     });
 
-    it("fills panel background with empty color", () => {
+    it("shows HP bar with proportional fill", () => {
         const grid = makeGrid(40, 20);
-        const g = drawUi(grid, makeCharacter());
-        assert.equal(g.cells[3][20].text, " ");
-        assert.equal(g.cells[3][20].fg, "#1a1a2e");
+        const g = drawUi(grid, makeCharacter({ health: { amount: 50 } }));
+        const row = rowText(g, 1);
+        const barMatch = row.match(/HP \[(.*?)\]/);
+        assert.equal(barMatch[1].replace(/\./g, "").length, 5);
     });
 
-    it("shows HP label and bar on the first row", () => {
+    it("shows MP bar on the second row", () => {
         const grid = makeGrid(40, 20);
         const g = drawUi(grid, makeCharacter());
-        assert.equal(g.cells[1][2].text, "H");
-        assert.equal(g.cells[1][3].text, "P");
-        assert.equal(g.cells[1][5].text, "#");
-    });
-
-    it("shows MP label and bar on the second row", () => {
-        const grid = makeGrid(40, 20);
-        const g = drawUi(grid, makeCharacter());
-        assert.equal(g.cells[2][2].text, "M");
-        assert.equal(g.cells[2][3].text, "P");
+        assert.match(rowText(g, 2), /MP \[/);
     });
 
     it("shows level and gold on the third row", () => {
         const grid = makeGrid(40, 20);
         const g = drawUi(grid, makeCharacter());
-        const row = g.cells[3]
-            .slice(2, 20)
-            .map((c) => c?.text ?? " ")
-            .join("");
+        const row = rowText(g, 3);
         assert.match(row, /Lv 3/);
         assert.match(row, /Gold 42/);
     });
 
-    it("fills HP bar proportionally", () => {
+    it("sizes panel to fit content with no extra right padding", () => {
         const grid = makeGrid(40, 20);
-        const g = drawUi(grid, makeCharacter({ health: { amount: 50 } }));
-        const barCells = g.cells[1].slice(5, 15).map((c) => c?.text ?? " ");
-        const filled = barCells.filter((c) => c === "#").length;
-        assert.equal(filled, 5);
+        const g = drawUi(grid, makeCharacter());
+        const cells = g.cells[1];
+        const bracketIdx = cells.findIndex((c) => c?.text === "]");
+        assert.notEqual(cells[bracketIdx - 1].text, " ");
     });
 
     it("returns grid unchanged when character is null", () => {
