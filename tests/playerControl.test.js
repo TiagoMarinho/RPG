@@ -94,6 +94,30 @@ describe("applyPlayerInput", () => {
         assert.equal(result.world.entities[0].position.y, 6);
     });
 
+    it("does not move into a tile occupied by another entity", () => {
+        const character = makeCharacter({ x: 5, y: 5 });
+        const enemy = {
+            id: 99,
+            kind: "enemy",
+            position: { x: 6, y: 5 },
+            health: { amount: 10 },
+        };
+        let world = addEntity(makeWorld(), character);
+        world = addEntity(world, enemy);
+        world = { ...world, map: makeMap() };
+        const { world: next } = applyPlayerInput(
+            world,
+            input({ moveRight: { down: true, justPressed: true } }),
+            0.016,
+            0,
+            character.id,
+        );
+        assert.equal(
+            next.entities.find((e) => e.id === character.id).position.x,
+            5,
+        );
+    });
+
     it("attacks on justPressed", () => {
         const character = makeCharacter({
             x: 5,

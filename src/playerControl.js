@@ -1,6 +1,6 @@
 import { cast } from "./systems/skills.js";
 import { movement } from "./config.js";
-import { isWalkable } from "./systems/map.js";
+import { isWalkable, isOccupied } from "./systems/map.js";
 
 const MOVE_INTERVAL = movement.interval;
 
@@ -47,7 +47,11 @@ export const applyPlayerInput = (
             acc -= MOVE_INTERVAL;
             const newX = pos.x + dx;
             const newY = pos.y + dy;
-            if (!isWalkable(world.map, newX, newY)) break;
+            if (
+                !isWalkable(world.map, newX, newY) ||
+                isOccupied(newWorld.entities, newX, newY, characterId)
+            )
+                break;
             pos = { x: newX, y: newY };
             newWorld = {
                 ...newWorld,

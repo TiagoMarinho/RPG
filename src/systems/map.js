@@ -16,6 +16,11 @@ export const tileAt = (worldMap, x, y) => {
 
 export const isWalkable = (worldMap, x, y) => tileAt(worldMap, x, y) !== "#";
 
+export const isOccupied = (entities, x, y, ignoreId) =>
+    entities.some(
+        (e) => e.id !== ignoreId && e.position.x === x && e.position.y === y,
+    );
+
 export const renderTile = (tile) => {
     if (tile === "#") return { text: "#", fg: colors.wall };
     return { text: " ", fg: colors.empty };

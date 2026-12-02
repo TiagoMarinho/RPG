@@ -1,7 +1,7 @@
 import { makeCharacter } from "./entities/character.js";
 import { makeEnemy } from "./entities/enemy.js";
 import { makeWorld, addEntity, updateWorld } from "./world.js";
-import { makeMap } from "./systems/map.js";
+import { makeMap, isOccupied } from "./systems/map.js";
 import { applyPlayerInput } from "./playerControl.js";
 import { buildGrid, renderToCanvas } from "./render/renderer.js";
 import { makeInputState, pressKey, releaseKey, endFrame } from "./input.js";
@@ -29,10 +29,7 @@ export const createGame = () => {
             x: randInt(1, mapConfig.width - 2),
             y: randInt(1, mapConfig.height - 2),
         });
-        if (
-            enemy.position.x === character.position.x &&
-            enemy.position.y === character.position.y
-        )
+        if (isOccupied(world.entities, enemy.position.x, enemy.position.y))
             continue;
         world = addEntity(world, enemy);
     }
