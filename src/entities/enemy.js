@@ -51,23 +51,28 @@ export const makeEnemy = ({
     ai: { state: "wander", moveAccumulator: 0, wanderTimer: 0 },
 });
 
-const HUNTING_STATES = ["alert", "chase", "attack"];
+const HUNTING_STATES = ["chase", "attack"];
 
 export const updateEnemy = (entity, dt, world) => {
     const regened = regenPools(entity, dt);
     const target = perceive(regened, world, SIGHT_RANGE);
-    const wasHunting = HUNTING_STATES.includes(entity.ai.state);
+    const prevState = entity.ai.state;
+    const wasHunting = HUNTING_STATES.includes(prevState);
 
     if (!target) {
-        const noticedLoss = wasHunting
-            ? withIndicator(regened, makeLost())
-            : regened;
-        return wander(noticedLoss, dt, world, "lost");
+        if (wasHunting)
+            return wander(
+                withIndicator(regened, makeLost()),
+                dt,
+                world,
+                "lost",
+            );
+        const recovered = prevState === "lost" ? "wander" : prevState;
+        return wander(regened, dt, world, recovered);
     }
 
-    const justNoticed = !wasHunting
-        ? withIndicator(regened, makeAlert())
-        : regened;
+    const justNoticed =
+        prevState === "wander" ? withIndicator(regened, makeAlert()) : regened;
 
     if (canAttack(justNoticed, target, justNoticed.skills[0]?.range ?? 1))
         return attack(justNoticed, world);

@@ -51,4 +51,24 @@ describe("enemy indicator transitions", () => {
         const { entity } = updateEnemy(enemy, 0.1, world);
         assert.ok(!entity.indicators?.some((i) => i.type === "lost"));
     });
+
+    it("recovers from lost back to wander", () => {
+        const enemy = makeEnemy({ x: 5, y: 5 });
+        enemy.ai.state = "lost";
+        const world = worldWith(enemy);
+
+        const { entity } = updateEnemy(enemy, 0.1, world);
+        assert.equal(entity.ai.state, "wander");
+        assert.ok(!entity.indicators?.some((i) => i.type === "lost"));
+    });
+
+    it("does not re-alert when re-engaging from lost", () => {
+        const enemy = makeEnemy({ x: 5, y: 5 });
+        enemy.ai.state = "lost";
+        const player = makeCharacter({ x: 6, y: 5 });
+        const world = worldWith(enemy, player);
+
+        const { entity } = updateEnemy(enemy, 0.1, world);
+        assert.ok(!entity.indicators?.some((i) => i.type === "alert"));
+    });
 });
