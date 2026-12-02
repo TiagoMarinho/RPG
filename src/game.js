@@ -16,11 +16,6 @@ export const createGame = () => {
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    const cellSize = camera.cellSize;
-    const fontSize = Math.floor(cellSize * 0.85);
-    ctx.font = `${fontSize}px "Courier New", monospace`;
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
     document.body.appendChild(canvas);
 
     let input = makeInputState();
@@ -33,12 +28,21 @@ export const createGame = () => {
     window.addEventListener("keydown", onKey(true));
     window.addEventListener("keyup", onKey(false));
 
-    const resize = () => {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
+    const setupContext = () => {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        canvas.style.width = `${window.innerWidth}px`;
+        canvas.style.height = `${window.innerHeight}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const fontSize = Math.floor(camera.cellSize * 0.85);
+        ctx.font = `${fontSize}px "Courier New", monospace`;
+        ctx.textBaseline = "middle";
+        ctx.textAlign = "left";
     };
-    resize();
-    window.addEventListener("resize", resize);
+    setupContext();
+    window.addEventListener("resize", setupContext);
 
     const loop = (time) => {
         const dt = lastTime
