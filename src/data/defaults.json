@@ -14,12 +14,14 @@
         "stats": {
             "maxHealth": 100,
             "maxMana": 50,
-            "damage": 10
+            "damage": 10,
+            "moveSpeed": 7
         }
     },
     "enemy": {
         "health": 30,
-        "damage": 5
+        "damage": 5,
+        "moveSpeed": 4
     },
     "attackSkill": {
         "manaCost": 5,
@@ -34,9 +36,6 @@
         "experiencePerLevel": 1000,
         "minLevel": 1,
         "maxLevel": 100
-    },
-    "movement": {
-        "interval": 0.15
     },
     "colors": {
         "player": "#4af",

@@ -5,6 +5,7 @@ export const STAT_KEYS = [
     "maxMana",
     "healthRegen",
     "manaRegen",
+    "moveSpeed",
 ];
 
 export const makeStats = (base = {}) => {

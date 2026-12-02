@@ -8,7 +8,6 @@ export const {
     attackSkill,
     inventory,
     leveling,
-    movement,
     colors,
     tints,
     camera,
