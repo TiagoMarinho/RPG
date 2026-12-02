@@ -13,19 +13,20 @@ import {
     renderTile,
 } from "../src/systems/map.js";
 import { buildIndex } from "../src/systems/spatial.js";
+import { KINDS, TINTS } from "../src/config.js";
 
 describe("render", () => {
     it("renderEntity by kind", () => {
-        assert.deepEqual(renderEntity({ kind: "character" }), {
+        assert.deepEqual(renderEntity({ kind: KINDS.character }), {
             text: "@",
             fg: "#4af",
         });
         assert.deepEqual(
-            renderEntity({ kind: "enemy", health: { amount: 10 } }),
+            renderEntity({ kind: KINDS.enemy, health: { amount: 10 } }),
             { text: "E", fg: "#f55" },
         );
         assert.deepEqual(
-            renderEntity({ kind: "enemy", health: { amount: 0 } }),
+            renderEntity({ kind: KINDS.enemy, health: { amount: 0 } }),
             { text: "X", fg: "#666" },
         );
         assert.deepEqual(renderEntity({ kind: "other" }), {
@@ -35,10 +36,10 @@ describe("render", () => {
     });
 
     it("resolveCell blends tint color by remaining fraction", () => {
-        const base = { kind: "enemy", health: { amount: 10 } };
+        const base = { kind: KINDS.enemy, health: { amount: 10 } };
         assert.deepEqual(resolveCell(base), { text: "E", fg: "#f55" });
 
-        const tinted = applyTint(base, "damage");
+        const tinted = applyTint(base, TINTS.damage);
         assert.equal(resolveCell(tinted).fg, "#f00");
 
         const half = updateTint(tinted, 0.2);
@@ -67,7 +68,7 @@ describe("render", () => {
         const worldMap = makeMap();
         const world = {
             map: worldMap,
-            entities: [{ kind: "character", position: { x: 2, y: 2 } }],
+            entities: [{ kind: KINDS.character, position: { x: 2, y: 2 } }],
         };
         const grid = buildGrid(world, 5, 4, 0, 0);
         assert.equal(grid.cells[2][2].text, "@");
@@ -78,7 +79,7 @@ describe("render", () => {
         const worldMap = makeMap();
         const world = {
             map: worldMap,
-            entities: [{ kind: "character", position: { x: 10, y: 10 } }],
+            entities: [{ kind: KINDS.character, position: { x: 10, y: 10 } }],
         };
         const grid = buildGrid(world, 5, 5, 8, 8);
         assert.equal(grid.cells[2][2].text, "@");
@@ -88,7 +89,7 @@ describe("render", () => {
         const worldMap = makeMap();
         const world = {
             map: worldMap,
-            entities: [{ kind: "character", position: { x: 1, y: 1 } }],
+            entities: [{ kind: KINDS.character, position: { x: 1, y: 1 } }],
         };
         const grid = buildGrid(world, 3, 2, 0, 0);
         let textDraws = 0;

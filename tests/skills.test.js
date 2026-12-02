@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { makeSkill, canUse, updateSkill, cast } from "../src/systems/skills.js";
 import { makeStats } from "../src/systems/stats.js";
 import { buildIndex } from "../src/systems/spatial.js";
-import { INDICATOR_TYPES } from "../src/config.js";
+import { INDICATOR_TYPES, KINDS, FACTIONS, STATS } from "../src/config.js";
 
 function makeCasterEntity({
     id = "c",
@@ -14,10 +14,10 @@ function makeCasterEntity({
 } = {}) {
     return {
         id,
-        kind: "character",
-        faction: "player",
+        kind: KINDS.character,
+        faction: FACTIONS.player,
         position: { x, y },
-        stats: makeStats({ damage }),
+        stats: makeStats({ [STATS.damage]: damage }),
         mana: { amount: mana },
         health: { amount: 100 },
         skills: [
@@ -35,10 +35,10 @@ function makeEnemyEntity({
 } = {}) {
     return {
         id,
-        kind: "enemy",
-        faction: "enemy",
+        kind: KINDS.enemy,
+        faction: FACTIONS.enemy,
         position: { x, y },
-        stats: makeStats({ defense }),
+        stats: makeStats({ [STATS.defense]: defense }),
         health: { amount: health },
     };
 }

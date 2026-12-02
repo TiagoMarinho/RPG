@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { makeWorld, addEntity, updateWorld } from "../src/world.js";
 import { makeCharacter } from "../src/entities/character.js";
 import { makeEnemy } from "../src/entities/enemy.js";
+import { KINDS } from "../src/config.js";
 
 describe("world", () => {
     it("makeWorld starts with given entities", () => {
@@ -60,12 +61,13 @@ describe("world", () => {
         const enemy = makeEnemy({ x: 6, y: 5 });
         world = addEntity(addEntity(world, character), enemy);
         const originalHealth = world.entities.find(
-            (e) => e.kind === "character",
+            (e) => e.kind === KINDS.character,
         ).health.amount;
 
         updateWorld(world, 0.1);
         assert.equal(
-            world.entities.find((e) => e.kind === "character").health.amount,
+            world.entities.find((e) => e.kind === KINDS.character).health
+                .amount,
             originalHealth,
         );
     });

@@ -4,6 +4,7 @@ import { applyPlayerInput } from "../src/playerControl.js";
 import { makeWorld, addEntity } from "../src/world.js";
 import { makeCharacter } from "../src/entities/character.js";
 import { makeMap } from "../src/systems/map.js";
+import { KINDS } from "../src/config.js";
 
 const input = (overrides = {}) => ({
     moveUp: { down: false, justPressed: false },
@@ -98,7 +99,7 @@ describe("applyPlayerInput", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         const enemy = {
             id: 99,
-            kind: "enemy",
+            kind: KINDS.enemy,
             position: { x: 6, y: 5 },
             health: { amount: 10 },
         };

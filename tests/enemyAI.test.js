@@ -8,11 +8,12 @@ import {
 } from "../src/systems/enemyAI.js";
 import { chebyshev } from "../src/systems/distance.js";
 import { makeMap } from "../src/systems/map.js";
+import { KINDS, FACTIONS } from "../src/config.js";
 
-const makeEntity = (x, y, kind = "enemy", extras = {}) => ({
-    id: kind === "enemy" ? 1 : 2,
+const makeEntity = (x, y, kind = KINDS.enemy, extras = {}) => ({
+    id: kind === KINDS.enemy ? 1 : 2,
     kind,
-    faction: kind === "enemy" ? "enemy" : "player",
+    faction: kind === KINDS.enemy ? FACTIONS.enemy : FACTIONS.player,
     position: { x, y },
     health: { amount: 50 },
     ...extras,
@@ -37,31 +38,33 @@ describe("chebyshev", () => {
 
 describe("perceive", () => {
     it("returns the player if within sight range", () => {
-        const enemy = makeEntity(5, 5, "enemy");
-        const player = makeEntity(8, 6, "character");
+        const enemy = makeEntity(5, 5, KINDS.enemy);
+        const player = makeEntity(8, 6, KINDS.character);
         const world = makeWorld([enemy, player]);
         const target = perceive(enemy, world, 8);
         assert.equal(target.id, player.id);
     });
 
     it("returns null if player is out of range", () => {
-        const enemy = makeEntity(5, 5, "enemy");
-        const player = makeEntity(20, 20, "character");
+        const enemy = makeEntity(5, 5, KINDS.enemy);
+        const player = makeEntity(20, 20, KINDS.character);
         const world = makeWorld([enemy, player]);
         const target = perceive(enemy, world, 8);
         assert.equal(target, null);
     });
 
     it("returns null if no hostile entity exists", () => {
-        const enemy = makeEntity(5, 5, "enemy");
+        const enemy = makeEntity(5, 5, KINDS.enemy);
         const world = makeWorld([enemy]);
         const target = perceive(enemy, world, 8);
         assert.equal(target, null);
     });
 
     it("ignores entities of a non-hostile faction", () => {
-        const enemy = makeEntity(5, 5, "enemy");
-        const ally = makeEntity(6, 5, "character", { faction: "enemy" });
+        const enemy = makeEntity(5, 5, KINDS.enemy);
+        const ally = makeEntity(6, 5, KINDS.character, {
+            faction: FACTIONS.enemy,
+        });
         const world = makeWorld([enemy, ally]);
         const target = perceive(enemy, world, 8);
         assert.equal(target, null);
@@ -92,27 +95,27 @@ describe("stepToward", () => {
 
 describe("canAttack", () => {
     it("returns true when within range", () => {
-        const enemy = makeEntity(5, 5, "enemy");
-        const target = makeEntity(6, 5, "character");
+        const enemy = makeEntity(5, 5, KINDS.enemy);
+        const target = makeEntity(6, 5, KINDS.character);
         assert.equal(canAttack(enemy, target, 1), true);
     });
 
     it("returns false when out of range", () => {
-        const enemy = makeEntity(5, 5, "enemy");
-        const target = makeEntity(8, 5, "character");
+        const enemy = makeEntity(5, 5, KINDS.enemy);
+        const target = makeEntity(8, 5, KINDS.character);
         assert.equal(canAttack(enemy, target, 1), false);
     });
 
     it("includes diagonal neighbors for range 1", () => {
-        const enemy = makeEntity(5, 5, "enemy");
-        const target = makeEntity(6, 6, "character");
+        const enemy = makeEntity(5, 5, KINDS.enemy);
+        const target = makeEntity(6, 6, KINDS.character);
         assert.equal(canAttack(enemy, target, 1), true);
     });
 });
 
 describe("randomNeighbor", () => {
     it("returns a walkable unoccupied neighbor", () => {
-        const enemy = makeEntity(5, 5, "enemy");
+        const enemy = makeEntity(5, 5, KINDS.enemy);
         const world = makeWorld([enemy]);
         const next = randomNeighbor(enemy, world);
         assert.ok(next);
@@ -120,12 +123,12 @@ describe("randomNeighbor", () => {
     });
 
     it("returns null when surrounded", () => {
-        const enemy = makeEntity(5, 5, "enemy");
+        const enemy = makeEntity(5, 5, KINDS.enemy);
         const blockers = [
-            makeEntity(5, 4, "enemy", { id: 10 }),
-            makeEntity(4, 5, "enemy", { id: 11 }),
-            makeEntity(5, 6, "enemy", { id: 12 }),
-            makeEntity(6, 5, "enemy", { id: 13 }),
+            makeEntity(5, 4, KINDS.enemy, { id: 10 }),
+            makeEntity(4, 5, KINDS.enemy, { id: 11 }),
+            makeEntity(5, 6, KINDS.enemy, { id: 12 }),
+            makeEntity(6, 5, KINDS.enemy, { id: 13 }),
         ];
         const world = makeWorld([enemy, ...blockers]);
         const next = randomNeighbor(enemy, world);

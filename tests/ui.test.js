@@ -2,10 +2,11 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { drawUi } from "../src/render/ui.js";
 import { makeGrid } from "../src/render/grid.js";
+import { KINDS } from "../src/config.js";
 
 const makeCharacter = (overrides = {}) => ({
     id: 1,
-    kind: "character",
+    kind: KINDS.character,
     position: { x: 5, y: 5 },
     health: { amount: 80 },
     mana: { amount: 30 },
