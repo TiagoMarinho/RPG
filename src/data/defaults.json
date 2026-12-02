@@ -15,13 +15,13 @@
             "maxHealth": 100,
             "maxMana": 50,
             "damage": 10,
-            "moveSpeed": 7
+            "moveSpeed": 4
         }
     },
     "enemy": {
         "health": 30,
         "damage": 5,
-        "moveSpeed": 4
+        "moveSpeed": 3
     },
     "attackSkill": {
         "manaCost": 5,

@@ -32,7 +32,7 @@ describe("applyPlayerInput", () => {
             world = result.world;
             acc = result.moveAccumulator;
         }
-        assert.equal(world.entities[0].position.x, 8);
+        assert.equal(world.entities[0].position.x, 7);
     });
 
     it("does not move before accumulator reaches interval", () => {
@@ -82,7 +82,7 @@ describe("applyPlayerInput", () => {
         let world = addEntity(makeWorld(), character);
         world = { ...world, map: makeMap() };
 
-        let acc = 0.1;
+        let acc = 0.2;
         const result = applyPlayerInput(
             world,
             input({ moveRight: { down: true }, moveDown: { down: true } }),
