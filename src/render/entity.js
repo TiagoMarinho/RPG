@@ -1,9 +1,10 @@
-import { colors } from "../config.js";
+import { colors, KINDS } from "../config.js";
 import { blendColor } from "../util/color.js";
 
 export const renderEntity = (entity) => {
-    if (entity.kind === "character") return { text: "@", fg: colors.player };
-    if (entity.kind === "enemy")
+    if (entity.kind === KINDS.character)
+        return { text: "@", fg: colors.player };
+    if (entity.kind === KINDS.enemy)
         return entity.health.amount <= 0
             ? { text: "X", fg: colors.dead }
             : { text: "E", fg: colors.enemy };

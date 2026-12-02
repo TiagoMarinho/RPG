@@ -10,18 +10,20 @@ import {
     attackSkill,
     inventory,
     leveling,
+    KINDS,
+    FACTIONS,
 } from "../config.js";
 
 export const makeCharacter = ({
     x = 0,
     y = 0,
-    faction = "player",
+    faction = FACTIONS.player,
     baseStats = {},
 } = {}) => {
     const stats = makeStats({ ...characterConfig.stats, ...baseStats });
     return {
         id: nextEntityId(),
-        kind: "character",
+        kind: KINDS.character,
         faction,
         position: { x, y },
         stats,

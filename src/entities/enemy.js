@@ -2,7 +2,12 @@ import { makeStats } from "../systems/stats.js";
 import { makePool, add, clampToMax } from "../systems/pool.js";
 import { makeSkill } from "../systems/skills.js";
 import { nextEntityId } from "../util/id.js";
-import { enemy as enemyConfig, attackSkill } from "../config.js";
+import {
+    enemy as enemyConfig,
+    attackSkill,
+    KINDS,
+    FACTIONS,
+} from "../config.js";
 import { resolveStat } from "../systems/stats.js";
 import {
     perceive,
@@ -20,12 +25,12 @@ const WANDER_INTERVAL = 1.0;
 export const makeEnemy = ({
     x = 0,
     y = 0,
-    faction = "enemy",
+    faction = FACTIONS.enemy,
     baseStats = {},
     health = enemyConfig.health,
 } = {}) => ({
     id: nextEntityId(),
-    kind: "enemy",
+    kind: KINDS.enemy,
     faction,
     position: { x, y },
     stats: makeStats({

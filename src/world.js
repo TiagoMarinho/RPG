@@ -5,10 +5,11 @@ import { updateTint } from "./systems/tint.js";
 import { moveInIndex, withEntities } from "./systems/spatial.js";
 import { updateCharacter } from "./entities/character.js";
 import { updateEnemy } from "./entities/enemy.js";
+import { KINDS } from "./config.js";
 
 const UPDATERS = {
-    character: updateCharacter,
-    enemy: updateEnemy,
+    [KINDS.character]: updateCharacter,
+    [KINDS.enemy]: updateEnemy,
 };
 
 export const makeWorld = (entities = []) => withEntities({}, entities);
