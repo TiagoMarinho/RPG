@@ -2,7 +2,8 @@ import { makeStats, resolveStat } from "../systems/stats.js";
 import { makeSkill } from "../systems/skills.js";
 import { makeInventory } from "../systems/inventory.js";
 import { makeLeveling } from "../systems/leveling.js";
-import { makePool, add, clampToMax } from "../systems/pool.js";
+import { makePool } from "../systems/pool.js";
+import { regenPools } from "../systems/regen.js";
 import { applyTint } from "../systems/tint.js";
 import { nextEntityId } from "../util/id.js";
 import {
@@ -40,18 +41,8 @@ export const makeCharacter = ({
 };
 
 export const updateCharacter = (entity, dt, world) => {
-    const regen = resolveStat(entity.stats, "healthRegen") * dt;
-    const nextHealth = clampToMax(
-        add(entity.health, regen),
-        resolveStat(entity.stats, "maxHealth"),
-    );
-    const nextMana = clampToMax(
-        add(entity.mana, resolveStat(entity.stats, "manaRegen") * dt),
-        resolveStat(entity.stats, "maxMana"),
-    );
-
-    const next = { ...entity, health: nextHealth, mana: nextMana };
-    const healed = regen > 0 && nextHealth.amount > entity.health.amount;
+    const next = regenPools(entity, dt);
+    const healed = next.health.amount > entity.health.amount;
     const alreadyHealing = entity.tint?.name === "heal";
     if (healed && !alreadyHealing)
         return { entity: applyTint(next, "heal"), world };

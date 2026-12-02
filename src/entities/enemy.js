@@ -1,5 +1,6 @@
-import { makeStats } from "../systems/stats.js";
-import { makePool, add, clampToMax } from "../systems/pool.js";
+import { makeStats, resolveStat } from "../systems/stats.js";
+import { makePool } from "../systems/pool.js";
+import { regenPools } from "../systems/regen.js";
 import { makeSkill } from "../systems/skills.js";
 import { nextEntityId } from "../util/id.js";
 import {
@@ -11,7 +12,6 @@ import {
     AI_STATES,
     INDICATOR_TYPES,
 } from "../config.js";
-import { resolveStat } from "../systems/stats.js";
 import {
     perceive,
     stepToward,
@@ -96,22 +96,6 @@ const makeLost = () => ({
     ttl: indicatorConfig.lost,
     maxTtl: indicatorConfig.lost,
 });
-
-const regenPools = (entity, dt) => {
-    const healthRegen = resolveStat(entity.stats, "healthRegen") * dt;
-    const manaRegen = resolveStat(entity.stats, "manaRegen") * dt;
-    return {
-        ...entity,
-        health: clampToMax(
-            add(entity.health, healthRegen),
-            resolveStat(entity.stats, "maxHealth"),
-        ),
-        mana: clampToMax(
-            add(entity.mana, manaRegen),
-            resolveStat(entity.stats, "maxMana"),
-        ),
-    };
-};
 
 const chase = (entity, dt, world, target) => {
     const interval = 1 / resolveStat(entity.stats, "moveSpeed");
