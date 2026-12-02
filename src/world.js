@@ -2,7 +2,7 @@ import { updateSkill } from "./systems/skills.js";
 import { resolveStat } from "./systems/stats.js";
 import { isDead } from "./systems/damage.js";
 import { updateTint } from "./systems/tint.js";
-import { buildIndex, withEntities } from "./systems/spatial.js";
+import { moveInIndex, withEntities } from "./systems/spatial.js";
 import { updateCharacter } from "./entities/character.js";
 import { updateEnemy } from "./entities/enemy.js";
 
@@ -32,11 +32,23 @@ export const updateWorld = (world, dt) => {
         newWorld = {
             ...nextWorld,
             entities: replaceById(nextWorld.entities, nextEntity),
+            index: patchIndex(nextWorld.index, entity, nextEntity),
         };
     }
 
     const alive = newWorld.entities.filter((e) => !isDead(e));
     return withEntities(newWorld, alive);
+};
+
+const patchIndex = (index, fromEntity, toEntity) => {
+    if (
+        fromEntity.position.x === toEntity.position.x &&
+        fromEntity.position.y === toEntity.position.y
+    )
+        return index;
+    const next = new Map(index);
+    moveInIndex(next, toEntity, fromEntity.position);
+    return next;
 };
 
 const tickEntityTimers = (entity, dt) => {

@@ -11,7 +11,7 @@ import {
     canAttack,
 } from "../systems/enemyAI.js";
 import { isWalkable, isOccupied } from "../systems/map.js";
-import { withEntities } from "../systems/spatial.js";
+import { moveInIndex } from "../systems/spatial.js";
 import { cast } from "../systems/skills.js";
 
 const SIGHT_RANGE = 8;
@@ -74,20 +74,13 @@ const chase = (entity, dt, world, target) => {
     const interval = 1 / resolveStat(entity.stats, "moveSpeed");
     let acc = entity.ai.moveAccumulator + dt;
     let pos = { ...entity.position };
-    let newWorld = world;
 
     while (acc >= interval) {
         acc -= interval;
         const next = stepToward(pos, target.position);
         if (!isWalkable(world.map, next.x, next.y)) break;
-        if (isOccupied(newWorld, next.x, next.y, entity.id)) break;
+        if (isOccupied(world, next.x, next.y, entity.id)) break;
         pos = next;
-        newWorld = withEntities(
-            newWorld,
-            newWorld.entities.map((e) =>
-                e.id === entity.id ? { ...e, position: pos } : e,
-            ),
-        );
     }
 
     const updated = {
@@ -95,7 +88,7 @@ const chase = (entity, dt, world, target) => {
         position: pos,
         ai: { ...entity.ai, moveAccumulator: acc },
     };
-    return { entity: updated, world: newWorld };
+    return { entity: updated, world: moveEntity(world, entity, updated) };
 };
 
 const attack = (entity, world, target) => {
@@ -114,20 +107,11 @@ const attack = (entity, world, target) => {
 const wander = (entity, dt, world) => {
     let timer = entity.ai.wanderTimer + dt;
     let pos = entity.position;
-    let newWorld = world;
 
     if (timer >= WANDER_INTERVAL) {
         timer = 0;
         const next = randomNeighbor(entity, world);
-        if (next) {
-            pos = next;
-            newWorld = withEntities(
-                newWorld,
-                newWorld.entities.map((e) =>
-                    e.id === entity.id ? { ...e, position: pos } : e,
-                ),
-            );
-        }
+        if (next) pos = next;
     }
 
     const updated = {
@@ -135,5 +119,19 @@ const wander = (entity, dt, world) => {
         position: pos,
         ai: { ...entity.ai, wanderTimer: timer },
     };
-    return { entity: updated, world: newWorld };
+    return { entity: updated, world: moveEntity(world, entity, updated) };
+};
+
+const moveEntity = (world, fromEntity, toEntity) => {
+    if (
+        fromEntity.position.x === toEntity.position.x &&
+        fromEntity.position.y === toEntity.position.y
+    )
+        return world;
+    const entities = world.entities.map((e) =>
+        e.id === toEntity.id ? toEntity : e,
+    );
+    const index = new Map(world.index);
+    moveInIndex(index, toEntity, fromEntity.position);
+    return { ...world, entities, index };
 };

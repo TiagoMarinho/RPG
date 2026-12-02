@@ -14,6 +14,14 @@ export const withEntities = (world, entities) => ({
 
 export const entityAt = (index, x, y) => index.get(key(x, y));
 
+export const moveInIndex = (index, entity, from) => {
+    if (from.x === entity.position.x && from.y === entity.position.y)
+        return index;
+    index.delete(key(from.x, from.y));
+    index.set(key(entity.position.x, entity.position.y), entity);
+    return index;
+};
+
 export const entitiesInRadius = (index, x, y, radius) => {
     const results = [];
     for (let dy = -radius; dy <= radius; dy++) {

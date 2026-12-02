@@ -1,7 +1,7 @@
 import { cast } from "./systems/skills.js";
 import { resolveStat } from "./systems/stats.js";
 import { isWalkable, isOccupied } from "./systems/map.js";
-import { withEntities } from "./systems/spatial.js";
+import { moveInIndex } from "./systems/spatial.js";
 
 export const applyPlayerInput = (
     world,
@@ -53,13 +53,10 @@ export const applyPlayerInput = (
             )
                 break;
             pos = { x: newX, y: newY };
-            newWorld = withEntities(
-                newWorld,
-                newWorld.entities.map((e) =>
-                    e.id === characterId ? { ...e, position: pos } : e,
-                ),
-            );
         }
+
+        if (pos.x !== character.position.x || pos.y !== character.position.y)
+            newWorld = moveCharacter(newWorld, character, pos);
 
         if (input.attack?.justPressed && character.skills[0]) {
             const result = cast(newWorld, characterId, character.skills[0]);
@@ -75,4 +72,14 @@ export const applyPlayerInput = (
     }
 
     return { world: newWorld, moveAccumulator: acc };
+};
+
+const moveCharacter = (world, character, pos) => {
+    const moved = { ...character, position: pos };
+    const entities = world.entities.map((e) =>
+        e.id === character.id ? moved : e,
+    );
+    const index = new Map(world.index);
+    moveInIndex(index, moved, character.position);
+    return { ...world, entities, index };
 };

@@ -2,7 +2,7 @@ import { resolveStat } from "./stats.js";
 import { remove } from "./pool.js";
 import { applyMitigation } from "./damage.js";
 import { applyTint } from "./tint.js";
-import { entitiesInRadius, withEntities } from "./spatial.js";
+import { entitiesInRadius } from "./spatial.js";
 import { chebyshev } from "./distance.js";
 
 export const READY_FLASH = 0.3;
@@ -72,7 +72,7 @@ export const cast = (world, casterId, skill) => {
             );
         return e;
     });
-    const newWorld = withEntities(world, entities);
+    const newWorld = { ...world, entities };
 
     const effects = target
         ? [{ type: "damaged", targetId: target.id, damage: mitigated }]
