@@ -33,6 +33,7 @@ export const makeEnemy = ({
         maxMana: 20,
         manaRegen: 5,
         healthRegen: 1,
+        attackSpeed: enemyConfig.attackSpeed,
         ...baseStats,
     }),
     health: makePool(health),
