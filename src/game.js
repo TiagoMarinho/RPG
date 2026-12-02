@@ -1,7 +1,12 @@
 import { createWorld } from "./systems/spawn.js";
 import { updateWorld } from "./world.js";
 import { applyPlayerInput } from "./playerControl.js";
-import { buildGrid, renderToCanvas } from "./render/renderer.js";
+import {
+    buildGrid,
+    renderToCanvas,
+    ADVANCE_RATIO,
+    LINE_HEIGHT_FACTOR,
+} from "./render/renderer.js";
 import { computeViewport } from "./render/camera.js";
 import { drawUi } from "./render/ui.js";
 import { entityById } from "./systems/spatial.js";
@@ -21,6 +26,7 @@ export const createGame = () => {
     let input = makeInputState();
     let moveAccumulator = 0;
     let lastTime = 0;
+    let fontSize = 0;
 
     const onKey = (down) => (e) => {
         input = down ? pressKey(input, e.code) : releaseKey(input, e.code);
@@ -36,7 +42,7 @@ export const createGame = () => {
         canvas.style.height = `${window.innerHeight}px`;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const fontSize = Math.floor(camera.cellSize * 0.85);
+        fontSize = Math.floor(camera.cellSize * 0.85);
         ctx.font = `${fontSize}px "Courier New", monospace`;
         ctx.textBaseline = "middle";
         ctx.textAlign = "left";
@@ -63,11 +69,15 @@ export const createGame = () => {
         const player = entityById(world.entities, character.id);
         const originX = player ? player.position.x : 0;
         const originY = player ? player.position.y : 0;
+        const pitchX = fontSize * ADVANCE_RATIO;
+        const pitchY = fontSize * LINE_HEIGHT_FACTOR;
         const vp = computeViewport(
             originX,
             originY,
             window.innerWidth,
             window.innerHeight,
+            pitchX,
+            pitchY,
         );
 
         let grid = buildGrid(
@@ -78,7 +88,13 @@ export const createGame = () => {
             vp.originY,
         );
         if (player) grid = drawUi(grid, player);
-        renderToCanvas(ctx, grid, vp.cellSize, vp.offsetX, vp.offsetY);
+        renderToCanvas(
+            ctx,
+            grid,
+            fontSize,
+            window.innerWidth,
+            window.innerHeight,
+        );
 
         input = endFrame(input);
         requestAnimationFrame(loop);

@@ -23,46 +23,28 @@ export const buildGrid = (world, width, height, originX = 0, originY = 0) => {
     return grid;
 };
 
-const GRID_LINE = "rgba(255, 255, 255, 0.04)";
+// tight monospace pitch: glyphs sit flush like plain text, no per-cell padding
+export const ADVANCE_RATIO = 0.6;
+export const LINE_HEIGHT_FACTOR = 0.9;
 
-export const renderToCanvas = (
-    ctx,
-    grid,
-    cellSize,
-    offsetX = 0,
-    offsetY = 0,
-) => {
-    const w = grid.width * cellSize;
-    const h = grid.height * cellSize;
-    ctx.clearRect(0, 0, w, h);
+export const renderToCanvas = (ctx, grid, fontSize, winWidth, winHeight) => {
+    const advance = ctx.measureText("M").width;
+    const lineHeight = fontSize * LINE_HEIGHT_FACTOR;
+    const w = grid.width * advance;
+    const h = grid.height * lineHeight;
+    const offsetX = (winWidth - w) / 2;
+    const offsetY = (winHeight - h) / 2;
 
+    ctx.clearRect(0, 0, winWidth, winHeight);
     ctx.save();
     ctx.translate(offsetX, offsetY);
-
-    ctx.strokeStyle = GRID_LINE;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (let x = 1; x < grid.width; x++) {
-        const px = Math.round(x * cellSize) + 0.5;
-        ctx.moveTo(px, 0);
-        ctx.lineTo(px, h);
-    }
-    for (let y = 1; y < grid.height; y++) {
-        const py = Math.round(y * cellSize) + 0.5;
-        ctx.moveTo(0, py);
-        ctx.lineTo(w, py);
-    }
-    ctx.stroke();
 
     for (let y = 0; y < grid.height; y++) {
         for (let x = 0; x < grid.width; x++) {
             const cell = grid.cells[y][x];
             if (cell.text === " ") continue;
             ctx.fillStyle = cell.fg;
-            const width = ctx.measureText(cell.text).width;
-            const tx = x * cellSize + (cellSize - width) / 2;
-            const ty = y * cellSize + cellSize / 2;
-            ctx.fillText(cell.text, tx, ty);
+            ctx.fillText(cell.text, x * advance, y * lineHeight + fontSize / 2);
         }
     }
 

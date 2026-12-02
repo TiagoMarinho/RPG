@@ -112,7 +112,7 @@ describe("render", () => {
             set lineWidth(v) {},
             fillText: () => {},
         };
-        renderToCanvas(ctx, grid, 16);
+        renderToCanvas(ctx, grid, 13, 800, 600);
         assert.equal(fills.length, 1);
     });
 });
