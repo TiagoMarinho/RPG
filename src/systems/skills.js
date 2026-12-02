@@ -70,7 +70,7 @@ const findTarget = (caster, world, range) => {
     for (const entity of world.entities) {
         if (entity.id === caster.id) continue;
         if (!entity.health) continue;
-        const dist = distance(caster.position, entity.position);
+        const dist = chebyshev(caster.position, entity.position);
         if (dist <= nearestDist) {
             nearest = entity;
             nearestDist = dist;
@@ -79,4 +79,4 @@ const findTarget = (caster, world, range) => {
     return nearest;
 };
 
-const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const chebyshev = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));

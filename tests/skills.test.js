@@ -100,6 +100,15 @@ describe("skills", () => {
         assert.equal(result.effects[0].damage, 10);
     });
 
+    it("cast hits a diagonally adjacent target", () => {
+        const world = worldOf(
+            makeCasterEntity({ damage: 15 }),
+            makeEnemyEntity({ x: 6, y: 6 }),
+        );
+        const result = castFirst(world, "c");
+        assert.equal(result.effects[0].damage, 15);
+    });
+
     it("cast returns null when target out of range", () => {
         const world = worldOf(
             makeCasterEntity(),
