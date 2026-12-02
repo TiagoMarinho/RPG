@@ -55,5 +55,9 @@
     "tints": {
         "damage": { "color": "#f00", "duration": 0.4 },
         "heal": { "color": "#0fa", "duration": 0.6 }
+    },
+    "camera": {
+        "cellWidth": 9,
+        "cellHeight": 18
     }
 }

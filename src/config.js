@@ -12,4 +12,5 @@ export const {
     movement,
     colors,
     tints,
+    camera,
 } = defaults;

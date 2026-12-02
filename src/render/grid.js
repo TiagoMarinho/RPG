@@ -1,7 +1,7 @@
-export const makeGrid = (width, height, empty = " _") => ({
+export const makeGrid = (width, height) => ({
     width,
     height,
-    cells: Array.from({ length: height }, () => new Array(width).fill(empty)),
+    cells: Array.from({ length: height }, () => new Array(width).fill(null)),
 });
 
 export const setCell = (grid, x, y, cell) => {
