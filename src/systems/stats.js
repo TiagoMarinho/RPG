@@ -20,9 +20,12 @@ export const makeStats = (base = {}) => {
 };
 
 export const resolveStat = (stats, key) => {
-    let total = stats.base[key];
-    for (const bonus of Object.values(stats.bonuses)) total += bonus[key] ?? 0;
-    return total;
+    if (!STAT_KEYS.includes(key)) throw new Error(`unknown stat: ${key}`);
+    const bonuses = Object.values(stats.bonuses).reduce(
+        (sum, bonus) => sum + (bonus[key] ?? 0),
+        0,
+    );
+    return stats.base[key] + bonuses;
 };
 
 export const applyBonus = (stats, source, item) => ({

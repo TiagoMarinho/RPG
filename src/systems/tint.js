@@ -1,7 +1,8 @@
 import { tints } from "../config.js";
+import { mustGet } from "../util/lookup.js";
 
 export const applyTint = (entity, name) => {
-    const { color, duration } = tints[name];
+    const { color, duration } = mustGet(tints, name, "tint");
     return {
         ...entity,
         tint: { name, color, remaining: duration, total: duration },

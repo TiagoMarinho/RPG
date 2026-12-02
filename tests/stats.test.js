@@ -54,4 +54,9 @@ describe("stats", () => {
         });
         assert.equal(resolveStat(withBonus, "damage"), 4);
     });
+
+    it("resolveStat throws on an unknown stat key", () => {
+        const stats = makeStats({});
+        assert.throws(() => resolveStat(stats, "damge"));
+    });
 });
