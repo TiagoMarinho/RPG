@@ -37,31 +37,42 @@ const barString = (current, max) => {
     return "#".repeat(filled) + ".".repeat(BAR_WIDTH - filled);
 };
 
+const SLOT_PAD = 1;
+
 const drawSkillBar = (grid, skills) => {
     if (!skills || skills.length === 0) return grid;
 
     const slots = skills.map((skill) => {
-        const label = skill.name.slice(0, 6);
-        if (skill.cooldownRemaining > 0)
-            return {
-                text: `[${label} ${skill.cooldownRemaining.toFixed(1)}]`,
-                fg: "#666",
-            };
-        return { text: `[${label}]`, fg: colors.player };
+        const name = skill.name.slice(0, 8);
+        const status =
+            skill.cooldownRemaining > 0
+                ? `${skill.cooldownRemaining.toFixed(1)}s`
+                : "ready";
+        return { name, status, ready: skill.cooldownRemaining <= 0 };
     });
 
-    const barText = slots.map((s) => s.text).join(" ");
-    const x = Math.floor((grid.width - barText.length) / 2);
-    const y = grid.height - 2;
+    const slotW =
+        Math.max(
+            ...slots.map((s) => Math.max(s.name.length, s.status.length)),
+        ) +
+        SLOT_PAD * 2;
+    const barW = slots.length * slotW + (slots.length - 1);
+    const barH = 2;
+    const x = Math.floor((grid.width - barW) / 2);
+    const y = grid.height - barH - 1;
 
-    let g = fillRect(grid, x - 1, y, barText.length + 2, 1, BG);
-    g = setCell(g, x - 1, y, { text: "[", fg: BORDER });
-    g = setCell(g, x + barText.length, y, { text: "]", fg: BORDER });
+    let g = fillRect(grid, x - 1, y - 1, barW + 2, barH + 2, BG);
 
-    let cx = x;
-    for (const slot of slots) {
-        g = drawText(g, cx, y, slot.text, slot.fg);
-        cx += slot.text.length + 1;
+    for (let dy = 0; dy < barH + 2; dy++) {
+        g = setCell(g, x - 1, y - 1 + dy, { text: "[", fg: BORDER });
+        g = setCell(g, x + barW, y - 1 + dy, { text: "]", fg: BORDER });
+    }
+
+    for (let i = 0; i < slots.length; i++) {
+        const sx = x + i * (slotW + 1);
+        const fg = slots[i].ready ? colors.player : "#666";
+        g = drawText(g, sx + SLOT_PAD, y, slots[i].name, fg);
+        g = drawText(g, sx + SLOT_PAD, y + 1, slots[i].status, fg);
     }
 
     return g;

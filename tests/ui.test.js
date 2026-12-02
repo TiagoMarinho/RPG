@@ -61,21 +61,28 @@ describe("drawUi", () => {
         assert.notEqual(cells[bracketIdx - 1].text, " ");
     });
 
-    it("draws skill bar at bottom center", () => {
+    it("draws skill name on first row of the bar", () => {
         const grid = makeGrid(40, 20);
         const g = drawUi(grid, makeCharacter());
-        const row = rowText(g, 18);
-        assert.match(row, /\[attack\]/);
+        const row1 = rowText(g, 17);
+        assert.match(row1, /attack/);
     });
 
-    it("shows cooldown on skill bar", () => {
+    it("shows ready status on second row", () => {
+        const grid = makeGrid(40, 20);
+        const g = drawUi(grid, makeCharacter());
+        const row2 = rowText(g, 18);
+        assert.match(row2, /ready/);
+    });
+
+    it("shows cooldown on second row when on cooldown", () => {
         const grid = makeGrid(40, 20);
         const char = makeCharacter({
             skills: [{ name: "attack", cooldownRemaining: 0.3, cooldown: 0.5 }],
         });
         const g = drawUi(grid, char);
-        const row = rowText(g, 18);
-        assert.match(row, /0\.3/);
+        const row2 = rowText(g, 18);
+        assert.match(row2, /0\.3s/);
     });
 
     it("returns grid unchanged when character is null", () => {
