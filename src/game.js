@@ -57,9 +57,11 @@ export const createGame = () => {
         moveAccumulator = playerResult.moveAccumulator;
 
         const player = entityById(world.entities, character.id);
+        const originX = player ? player.position.x : 0;
+        const originY = player ? player.position.y : 0;
         const vp = computeViewport(
-            player.position.x,
-            player.position.y,
+            originX,
+            originY,
             window.innerWidth,
             window.innerHeight,
         );
@@ -71,7 +73,7 @@ export const createGame = () => {
             vp.originX,
             vp.originY,
         );
-        grid = drawUi(grid, player);
+        if (player) grid = drawUi(grid, player);
         renderToCanvas(ctx, grid, vp.cellSize, vp.offsetX, vp.offsetY);
 
         input = endFrame(input);
