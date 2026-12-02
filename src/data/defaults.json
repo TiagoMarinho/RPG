@@ -36,7 +36,12 @@
         "health": 30,
         "damage": 5,
         "moveSpeed": 3,
-        "attackSpeed": 0.8
+        "attackSpeed": 0.8,
+        "maxMana": 20,
+        "manaRegen": 5,
+        "healthRegen": 1,
+        "sightRange": 8,
+        "wanderInterval": 1.0
     },
     "attackSkill": {
         "manaCost": 5,

@@ -24,9 +24,6 @@ import { entityById, replaceEntityInWorld } from "../systems/spatial.js";
 import { withIndicator } from "../systems/indicator.js";
 import { cast } from "../systems/skills.js";
 
-const SIGHT_RANGE = 8;
-const WANDER_INTERVAL = 1.0;
-
 export const makeEnemy = ({
     x = 0,
     y = 0,
@@ -42,14 +39,14 @@ export const makeEnemy = ({
         [STATS.damage]: enemyConfig.damage,
         [STATS.moveSpeed]: enemyConfig.moveSpeed,
         [STATS.maxHealth]: health,
-        [STATS.maxMana]: 20,
-        [STATS.manaRegen]: 5,
-        [STATS.healthRegen]: 1,
+        [STATS.maxMana]: enemyConfig.maxMana,
+        [STATS.manaRegen]: enemyConfig.manaRegen,
+        [STATS.healthRegen]: enemyConfig.healthRegen,
         [STATS.attackSpeed]: enemyConfig.attackSpeed,
         ...baseStats,
     }),
     health: makePool(health),
-    mana: makePool(20),
+    mana: makePool(enemyConfig.maxMana),
     skills: [makeSkill({ name: "attack", ...attackSkill })],
     ai: { state: AI_STATES.wander, moveAccumulator: 0, wanderTimer: 0 },
 });
@@ -58,7 +55,7 @@ const HUNTING_STATES = [AI_STATES.chase, AI_STATES.attack];
 
 export const updateEnemy = (entity, dt, world) => {
     const regened = regenPools(entity, dt);
-    const target = perceive(regened, world, SIGHT_RANGE);
+    const target = perceive(regened, world, enemyConfig.sightRange);
     const prevState = entity.ai.state;
     const wasHunting = HUNTING_STATES.includes(prevState);
 
@@ -142,7 +139,7 @@ const wander = (entity, dt, world, state = AI_STATES.wander) => {
     let timer = entity.ai.wanderTimer + dt;
     let position = entity.position;
 
-    if (timer >= WANDER_INTERVAL) {
+    if (timer >= enemyConfig.wanderInterval) {
         timer = 0;
         const next = randomNeighbor(entity, world);
         if (next) position = next;
