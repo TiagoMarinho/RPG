@@ -2,7 +2,6 @@ import { makeGrid, setCell } from "./grid.js";
 import { resolveCell } from "./entity.js";
 import { resolveIndicatorCell } from "./indicator.js";
 import { tileAt, renderTile } from "../systems/map.js";
-import { colors } from "../config.js";
 
 export const buildGrid = (world, width, height, originX = 0, originY = 0) => {
     const grid = makeGrid(width, height);
@@ -45,9 +44,6 @@ export const renderToCanvas = (
     context.clearRect(0, 0, windowWidth, windowHeight);
     context.save();
     context.translate(offsetX, offsetY);
-
-    context.fillStyle = colors.empty;
-    context.fillRect(0, 0, w, h);
 
     context.strokeStyle = GRID_LINE;
     context.lineWidth = 1;
