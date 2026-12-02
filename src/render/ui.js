@@ -19,10 +19,10 @@ const fillRect = (grid, x, y, w, h, fg) => {
 
 const drawBorder = (grid, x, y, w, h, fg) => {
     let g = grid;
-    g = setCell(g, x, y, { text: "[", fg });
-    g = setCell(g, x + w - 1, y, { text: "]", fg });
-    g = setCell(g, x, y + h - 1, { text: "[", fg });
-    g = setCell(g, x + w - 1, y + h - 1, { text: "]", fg });
+    for (let dy = 0; dy < h; dy++) {
+        g = setCell(g, x, y + dy, { text: "[", fg });
+        g = setCell(g, x + w - 1, y + dy, { text: "]", fg });
+    }
     return g;
 };
 
