@@ -1,7 +1,7 @@
 import { cast } from "./systems/skills.js";
 import { resolveStat } from "./systems/stats.js";
 import { isWalkable, isOccupied } from "./systems/map.js";
-import { moveInIndex } from "./systems/spatial.js";
+import { entityById, moveInIndex } from "./systems/spatial.js";
 
 export const applyPlayerInput = (
     world,
@@ -10,7 +10,7 @@ export const applyPlayerInput = (
     moveAccumulator,
     characterId,
 ) => {
-    const character = world.entities.find((e) => e.id === characterId);
+    const character = entityById(world.entities, characterId);
     if (!character) return { world, moveAccumulator };
 
     let dx = 0;

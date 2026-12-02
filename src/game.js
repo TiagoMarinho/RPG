@@ -4,6 +4,7 @@ import { applyPlayerInput } from "./playerControl.js";
 import { buildGrid, renderToCanvas } from "./render/renderer.js";
 import { computeViewport } from "./render/camera.js";
 import { drawUi } from "./render/ui.js";
+import { entityById } from "./systems/spatial.js";
 import { makeInputState, pressKey, releaseKey, endFrame } from "./input.js";
 import { camera } from "./config.js";
 
@@ -55,7 +56,7 @@ export const createGame = () => {
         world = updateWorld(playerResult.world, dt);
         moveAccumulator = playerResult.moveAccumulator;
 
-        const player = world.entities.find((e) => e.id === character.id);
+        const player = entityById(world.entities, character.id);
         const vp = computeViewport(
             player.position.x,
             player.position.y,

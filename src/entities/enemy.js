@@ -11,7 +11,7 @@ import {
     canAttack,
 } from "../systems/enemyAI.js";
 import { isWalkable, isOccupied } from "../systems/map.js";
-import { moveInIndex } from "../systems/spatial.js";
+import { entityById, moveInIndex } from "../systems/spatial.js";
 import { cast } from "../systems/skills.js";
 
 const SIGHT_RANGE = 8;
@@ -99,7 +99,7 @@ const attack = (entity, world, target) => {
     if (!result) return { entity, world };
 
     return {
-        entity: result.world.entities.find((e) => e.id === entity.id),
+        entity: entityById(result.world.entities, entity.id),
         world: result.world,
     };
 };

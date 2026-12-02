@@ -2,7 +2,7 @@ import { resolveStat } from "./stats.js";
 import { remove } from "./pool.js";
 import { applyMitigation } from "./damage.js";
 import { applyTint } from "./tint.js";
-import { entitiesInRadius } from "./spatial.js";
+import { entityById, entitiesInRadius } from "./spatial.js";
 import { chebyshev } from "./distance.js";
 
 export const READY_FLASH = 0.3;
@@ -41,7 +41,7 @@ export const updateSkill = (skill, dt, speed = 1) => {
 };
 
 export const cast = (world, casterId, skill) => {
-    const caster = world.entities.find((e) => e.id === casterId);
+    const caster = entityById(world.entities, casterId);
     if (!caster || !canUse(skill, caster)) return null;
 
     const target = findTarget(caster, world, skill.range);

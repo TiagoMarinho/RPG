@@ -14,6 +14,8 @@ export const withEntities = (world, entities) => ({
 
 export const entityAt = (index, x, y) => index.get(key(x, y));
 
+export const entityById = (entities, id) => entities.find((e) => e.id === id);
+
 export const moveInIndex = (index, entity, from) => {
     if (from.x === entity.position.x && from.y === entity.position.y)
         return index;
