@@ -3,6 +3,7 @@ import { updateWorld } from "./world.js";
 import { applyPlayerInput } from "./playerControl.js";
 import { buildGrid, renderToCanvas } from "./render/renderer.js";
 import { computeViewport } from "./render/camera.js";
+import { drawUi } from "./render/ui.js";
 import { makeInputState, pressKey, releaseKey, endFrame } from "./input.js";
 import { camera } from "./config.js";
 
@@ -62,13 +63,14 @@ export const createGame = () => {
             window.innerHeight,
         );
 
-        const grid = buildGrid(
+        let grid = buildGrid(
             world,
             vp.width,
             vp.height,
             vp.originX,
             vp.originY,
         );
+        grid = drawUi(grid, player);
         renderToCanvas(ctx, grid, vp.cellSize, vp.offsetX, vp.offsetY);
 
         input = endFrame(input);
