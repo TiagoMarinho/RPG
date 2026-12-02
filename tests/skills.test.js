@@ -164,4 +164,26 @@ describe("skills", () => {
         const target = world.entities.find((e) => e.id === "e");
         assert.equal(target.health.amount, 30);
     });
+
+    it("cast hits an explicit target even if out of default range", () => {
+        const caster = makeCasterEntity({ damage: 15 });
+        const far = makeEnemyEntity({ x: 20, y: 20, health: 40 });
+        const world = worldOf(caster, far);
+        const result = cast(world, "c", caster.skills[0], far);
+        assert.equal(
+            result.world.entities.find((e) => e.id === "e").health.amount,
+            25,
+        );
+    });
+
+    it("cast with explicit null target deals no damage but spends cost", () => {
+        const caster = makeCasterEntity({ damage: 15 });
+        const world = worldOf(caster, makeEnemyEntity());
+        const result = cast(world, "c", caster.skills[0], null);
+        assert.equal(result.effects.length, 0);
+        assert.equal(
+            result.world.entities.find((e) => e.id === "c").mana.amount,
+            45,
+        );
+    });
 });

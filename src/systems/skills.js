@@ -40,15 +40,18 @@ export const updateSkill = (skill, dt, speed = 1) => {
     };
 };
 
-export const cast = (world, casterId, skill) => {
+export const cast = (world, casterId, skill, target = undefined) => {
     const caster = entityById(world.entities, casterId);
     if (!caster || !canUse(skill, caster)) return null;
 
-    const target = findTarget(caster, world, skill.range);
-    const mitigated = target
+    const resolvedTarget =
+        target === undefined
+            ? findNearestInRange(caster, world, skill.range)
+            : target;
+    const mitigated = resolvedTarget
         ? applyMitigation(
               resolveStat(caster.stats, "damage"),
-              resolveStat(target.stats, "defense"),
+              resolveStat(resolvedTarget.stats, "defense"),
           )
         : 0;
 
@@ -65,7 +68,7 @@ export const cast = (world, casterId, skill) => {
                         : s,
                 ),
             };
-        if (target && e.id === target.id)
+        if (resolvedTarget && e.id === resolvedTarget.id)
             return applyTint(
                 { ...e, health: remove(e.health, mitigated) },
                 "damage",
@@ -74,14 +77,14 @@ export const cast = (world, casterId, skill) => {
     });
     const newWorld = { ...world, entities };
 
-    const effects = target
-        ? [{ type: "damaged", targetId: target.id, damage: mitigated }]
+    const effects = resolvedTarget
+        ? [{ type: "damaged", targetId: resolvedTarget.id, damage: mitigated }]
         : [];
 
     return { world: newWorld, effects };
 };
 
-const findTarget = (caster, world, range) => {
+export const findNearestInRange = (caster, world, range) => {
     const candidates = entitiesInRadius(
         world.index,
         caster.position.x,
