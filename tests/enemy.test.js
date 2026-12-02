@@ -3,12 +3,10 @@ import assert from "node:assert/strict";
 import { makeEnemy, updateEnemy } from "../src/entities/enemy.js";
 import { makeCharacter } from "../src/entities/character.js";
 import { makeWorld, addEntity } from "../src/world.js";
-import { makeMap } from "../src/systems/map.js";
 import { AI_STATES, INDICATOR_TYPES } from "../src/config.js";
 
 const worldWith = (...entities) => {
     let world = makeWorld();
-    world = { ...world, map: makeMap() };
     for (const e of entities) world = addEntity(world, e);
     return world;
 };

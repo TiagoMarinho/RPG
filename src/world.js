@@ -10,6 +10,7 @@ import {
 } from "./systems/spatial.js";
 import { updateCharacter } from "./entities/character.js";
 import { updateEnemy } from "./entities/enemy.js";
+import { makeMap } from "./systems/map.js";
 import { KINDS, STATS } from "./config.js";
 
 const UPDATERS = {
@@ -17,7 +18,8 @@ const UPDATERS = {
     [KINDS.enemy]: updateEnemy,
 };
 
-export const makeWorld = (entities = []) => withEntities({}, entities);
+export const makeWorld = (entities = []) =>
+    withEntities({ map: makeMap() }, entities);
 
 export const addEntity = (world, entity) =>
     withEntities(world, [...world.entities, entity]);

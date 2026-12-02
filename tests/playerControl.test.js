@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { applyPlayerInput } from "../src/playerControl.js";
 import { makeWorld, addEntity } from "../src/world.js";
 import { makeCharacter } from "../src/entities/character.js";
-import { makeMap } from "../src/systems/map.js";
 import { KINDS } from "../src/config.js";
 
 const input = (overrides = {}) => ({
@@ -19,7 +18,6 @@ describe("applyPlayerInput", () => {
     it("moves after accumulator reaches interval", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         let world = addEntity(makeWorld(), character);
-        world = { ...world, map: makeMap() };
 
         let acc = 0;
         for (let i = 0; i < 10; i++) {
@@ -39,7 +37,6 @@ describe("applyPlayerInput", () => {
     it("does not move before accumulator reaches interval", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         let world = addEntity(makeWorld(), character);
-        world = { ...world, map: makeMap() };
         const { world: next } = applyPlayerInput(
             world,
             input({ moveRight: { down: true } }),
@@ -53,7 +50,6 @@ describe("applyPlayerInput", () => {
     it("taps a direction key to move one step", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         let world = addEntity(makeWorld(), character);
-        world = { ...world, map: makeMap() };
         const { world: next } = applyPlayerInput(
             world,
             input({ moveRight: { down: true, justPressed: true } }),
@@ -67,7 +63,6 @@ describe("applyPlayerInput", () => {
     it("resets accumulator when no direction is held", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         let world = addEntity(makeWorld(), character);
-        world = { ...world, map: makeMap() };
         const { moveAccumulator } = applyPlayerInput(
             world,
             input({}),
@@ -81,7 +76,6 @@ describe("applyPlayerInput", () => {
     it("keeps accumulating when adding a diagonal component", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         let world = addEntity(makeWorld(), character);
-        world = { ...world, map: makeMap() };
 
         let acc = 0.2;
         const result = applyPlayerInput(
@@ -105,7 +99,6 @@ describe("applyPlayerInput", () => {
         };
         let world = addEntity(makeWorld(), character);
         world = addEntity(world, enemy);
-        world = { ...world, map: makeMap() };
         const { world: next } = applyPlayerInput(
             world,
             input({ moveRight: { down: true, justPressed: true } }),
@@ -126,7 +119,6 @@ describe("applyPlayerInput", () => {
             baseStats: { damage: 10 },
         });
         let world = addEntity(makeWorld(), character);
-        world = { ...world, map: makeMap() };
         const { world: next } = applyPlayerInput(
             world,
             input({ attack: { justPressed: true } }),
@@ -140,7 +132,6 @@ describe("applyPlayerInput", () => {
     it("does not mutate the original world", () => {
         const character = makeCharacter({ x: 5, y: 5 });
         let world = addEntity(makeWorld(), character);
-        world = { ...world, map: makeMap() };
         applyPlayerInput(
             world,
             input({ moveRight: { down: true } }),
