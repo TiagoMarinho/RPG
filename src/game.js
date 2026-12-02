@@ -1,10 +1,16 @@
 import { makeCharacter } from "./entities/character.js";
 import { makeEnemy } from "./entities/enemy.js";
 import { makeWorld, addEntity, updateWorld } from "./world.js";
+import { makeMap } from "./systems/map.js";
 import { applyPlayerInput } from "./playerControl.js";
-import { buildGrid, renderToHtml } from "./render/renderer.js";
+import { buildGrid, renderToCanvas } from "./render/renderer.js";
 import { makeInputState, pressKey, releaseKey, endFrame } from "./input.js";
-import { grid, spawn, character as characterConfig } from "./config.js";
+import {
+    spawn,
+    character as characterConfig,
+    camera,
+    map as mapConfig,
+} from "./config.js";
 
 const MS_PER_SECOND = 1000;
 
@@ -16,11 +22,12 @@ export const createGame = () => {
     });
 
     let world = makeWorld();
+    world = { ...world, map: makeMap() };
     world = addEntity(world, character);
     for (let i = 0; i < spawn.enemyCount; i++) {
         const enemy = makeEnemy({
-            x: randInt(spawn.min, spawn.max),
-            y: randInt(spawn.min, spawn.max),
+            x: randInt(1, mapConfig.width - 2),
+            y: randInt(1, mapConfig.height - 2),
         });
         if (
             enemy.position.x === character.position.x &&
@@ -30,33 +37,53 @@ export const createGame = () => {
         world = addEntity(world, enemy);
     }
 
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    ctx.font = `${camera.cellHeight}px "Courier New", monospace`;
+    ctx.textBaseline = "top";
+    document.body.appendChild(canvas);
+
     let input = makeInputState();
-    let moveTimer = 0;
+    let moveAccumulator = 0;
     let lastTime = 0;
 
     const onKey = (down) => (e) => {
-        input = down ? pressKey(input, e.key) : releaseKey(input, e.key);
+        input = down ? pressKey(input, e.code) : releaseKey(input, e.code);
     };
     window.addEventListener("keydown", onKey(true));
     window.addEventListener("keyup", onKey(false));
 
+    const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
     const loop = (time) => {
-        const dt = lastTime ? (time - lastTime) / MS_PER_SECOND : 0;
+        const dt = lastTime
+            ? Math.min((time - lastTime) / MS_PER_SECOND, 0.1)
+            : 0;
         lastTime = time;
 
         const playerResult = applyPlayerInput(
             world,
             input,
             dt,
-            moveTimer,
+            moveAccumulator,
             character.id,
         );
         world = updateWorld(playerResult.world, dt);
-        moveTimer = playerResult.moveTimer;
+        moveAccumulator = playerResult.moveAccumulator;
 
-        document.body.innerHTML = renderToHtml(
-            buildGrid(world, grid.width, grid.height),
-        );
+        const width = Math.floor(window.innerWidth / camera.cellWidth);
+        const height = Math.floor(window.innerHeight / camera.cellHeight);
+        const player = world.entities.find((e) => e.id === character.id);
+        const originX = player.position.x - Math.floor(width / 2);
+        const originY = player.position.y - Math.floor(height / 2);
+
+        const grid = buildGrid(world, width, height, originX, originY);
+        renderToCanvas(ctx, grid, camera.cellWidth, camera.cellHeight);
 
         input = endFrame(input);
         requestAnimationFrame(loop);
