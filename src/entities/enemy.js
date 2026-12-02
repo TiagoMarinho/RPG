@@ -100,21 +100,25 @@ const makeLost = () => ({
 
 const chase = (entity, dt, world, target) => {
     const interval = 1 / resolveStat(entity.stats, STATS.moveSpeed);
-    let acc = entity.ai.moveAccumulator + dt;
-    let pos = { ...entity.position };
+    let accumulator = entity.ai.moveAccumulator + dt;
+    let position = { ...entity.position };
 
-    while (acc >= interval) {
-        acc -= interval;
-        const next = stepToward(pos, target.position);
+    while (accumulator >= interval) {
+        accumulator -= interval;
+        const next = stepToward(position, target.position);
         if (!isWalkable(world.map, next.x, next.y)) break;
         if (isOccupied(world, next.x, next.y, entity.id)) break;
-        pos = next;
+        position = next;
     }
 
     const updated = {
         ...entity,
-        position: pos,
-        ai: { ...entity.ai, state: AI_STATES.chase, moveAccumulator: acc },
+        position,
+        ai: {
+            ...entity.ai,
+            state: AI_STATES.chase,
+            moveAccumulator: accumulator,
+        },
     };
     return { entity: updated, world };
 };
@@ -136,17 +140,17 @@ const attack = (entity, world) => {
 
 const wander = (entity, dt, world, state = AI_STATES.wander) => {
     let timer = entity.ai.wanderTimer + dt;
-    let pos = entity.position;
+    let position = entity.position;
 
     if (timer >= WANDER_INTERVAL) {
         timer = 0;
         const next = randomNeighbor(entity, world);
-        if (next) pos = next;
+        if (next) position = next;
     }
 
     const updated = {
         ...entity,
-        position: pos,
+        position,
         ai: { ...entity.ai, state, wanderTimer: timer },
     };
     return { entity: updated, world };

@@ -24,41 +24,38 @@ export const applyPlayerInput = (
     const { dx, dy, justMoved } = readDirection(input);
     const moving = dx !== 0 || dy !== 0;
     let newWorld = world;
-    let acc = moveAccumulator;
     const interval = 1 / resolveStat(character.stats, STATS.moveSpeed);
 
+    // decay by default; movement overrides both the accumulator and position
+    let accumulator = Math.max(0, moveAccumulator - dt * 2);
+    let position = character.position;
     if (moving) {
-        if (justMoved) acc = interval;
-        else acc += dt;
-
-        let pos = { ...character.position };
-        while (acc >= interval) {
-            acc -= interval;
-            const newX = pos.x + dx;
-            const newY = pos.y + dy;
+        accumulator = justMoved ? interval : moveAccumulator + dt;
+        while (accumulator >= interval) {
+            accumulator -= interval;
+            const x = position.x + dx;
+            const y = position.y + dy;
             if (
-                !isWalkable(world.map, newX, newY) ||
-                isOccupied(newWorld, newX, newY, characterId)
+                !isWalkable(world.map, x, y) ||
+                isOccupied(newWorld, x, y, characterId)
             )
                 break;
-            pos = { x: newX, y: newY };
+            position = { x, y };
         }
-
-        if (pos.x !== character.position.x || pos.y !== character.position.y)
-            newWorld = moveEntityInWorld(newWorld, character, {
-                ...character,
-                position: pos,
-            });
-    } else {
-        acc = Math.max(0, acc - dt * 2);
     }
+
+    if (position !== character.position)
+        newWorld = moveEntityInWorld(newWorld, character, {
+            ...character,
+            position,
+        });
 
     if (input.attack?.justPressed && character.skills[0]) {
         const result = cast(newWorld, characterId, character.skills[0]);
         if (result) newWorld = result.world;
     }
 
-    return { world: newWorld, moveAccumulator: acc };
+    return { world: newWorld, moveAccumulator: accumulator };
 };
 
 const readDirection = (input) => {

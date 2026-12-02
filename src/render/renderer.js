@@ -29,49 +29,53 @@ export const LINE_HEIGHT_FACTOR = 0.9;
 const GRID_LINE = "rgba(255, 255, 255, 0.02)";
 
 export const renderToCanvas = (
-    ctx,
+    context,
     grid,
     fontSize,
     advance,
-    winWidth,
-    winHeight,
+    windowWidth,
+    windowHeight,
 ) => {
     const lineHeight = fontSize * LINE_HEIGHT_FACTOR;
     const w = grid.width * advance;
     const h = grid.height * lineHeight;
-    const offsetX = (winWidth - w) / 2;
-    const offsetY = (winHeight - h) / 2;
+    const offsetX = (windowWidth - w) / 2;
+    const offsetY = (windowHeight - h) / 2;
 
-    ctx.clearRect(0, 0, winWidth, winHeight);
-    ctx.save();
-    ctx.translate(offsetX, offsetY);
+    context.clearRect(0, 0, windowWidth, windowHeight);
+    context.save();
+    context.translate(offsetX, offsetY);
 
-    ctx.fillStyle = colors.empty;
-    ctx.fillRect(0, 0, w, h);
+    context.fillStyle = colors.empty;
+    context.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = GRID_LINE;
-    ctx.lineWidth = 1;
-    ctx.beginPath();
+    context.strokeStyle = GRID_LINE;
+    context.lineWidth = 1;
+    context.beginPath();
     for (let x = 1; x < grid.width; x++) {
         const px = Math.round(x * advance) + 0.5;
-        ctx.moveTo(px, 0);
-        ctx.lineTo(px, h);
+        context.moveTo(px, 0);
+        context.lineTo(px, h);
     }
     for (let y = 1; y < grid.height; y++) {
         const py = Math.round(y * lineHeight) + 0.5;
-        ctx.moveTo(0, py);
-        ctx.lineTo(w, py);
+        context.moveTo(0, py);
+        context.lineTo(w, py);
     }
-    ctx.stroke();
+    context.stroke();
 
     for (let y = 0; y < grid.height; y++) {
         for (let x = 0; x < grid.width; x++) {
             const cell = grid.cells[y][x];
             if (cell.text === " ") continue;
-            ctx.fillStyle = cell.fg;
-            ctx.fillText(cell.text, x * advance, y * lineHeight + fontSize / 2);
+            context.fillStyle = cell.fg;
+            context.fillText(
+                cell.text,
+                x * advance,
+                y * lineHeight + fontSize / 2,
+            );
         }
     }
 
-    ctx.restore();
+    context.restore();
 };

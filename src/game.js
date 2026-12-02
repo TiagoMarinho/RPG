@@ -4,7 +4,6 @@ import { applyPlayerInput } from "./playerControl.js";
 import {
     buildGrid,
     renderToCanvas,
-    ADVANCE_RATIO,
     LINE_HEIGHT_FACTOR,
 } from "./render/renderer.js";
 import { computeViewport } from "./render/camera.js";
@@ -20,13 +19,14 @@ export const createGame = () => {
     let world = initialWorld;
 
     const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
+    const context = canvas.getContext("2d");
     document.body.appendChild(canvas);
 
     let input = makeInputState();
     let moveAccumulator = 0;
     let lastTime = 0;
     let fontSize = 0;
+    let advance = 0;
 
     const onKey = (down) => (e) => {
         input = down ? pressKey(input, e.code) : releaseKey(input, e.code);
@@ -35,17 +35,18 @@ export const createGame = () => {
     window.addEventListener("keyup", onKey(false));
 
     const setupContext = () => {
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = window.innerWidth * dpr;
-        canvas.height = window.innerHeight * dpr;
+        const pixelRatio = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * pixelRatio;
+        canvas.height = window.innerHeight * pixelRatio;
         canvas.style.width = `${window.innerWidth}px`;
         canvas.style.height = `${window.innerHeight}px`;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
         fontSize = Math.floor(camera.cellSize * 0.85);
-        ctx.font = `${fontSize}px "Courier New", monospace`;
-        ctx.textBaseline = "middle";
-        ctx.textAlign = "left";
+        context.font = `${fontSize}px "Courier New", monospace`;
+        context.textBaseline = "middle";
+        context.textAlign = "left";
+        advance = context.measureText("M").width;
     };
     setupContext();
     window.addEventListener("resize", setupContext);
@@ -69,9 +70,9 @@ export const createGame = () => {
         const player = entityById(world.entities, character.id);
         const originX = player ? player.position.x : 0;
         const originY = player ? player.position.y : 0;
-        const pitchX = fontSize * ADVANCE_RATIO;
+        const pitchX = advance;
         const pitchY = fontSize * LINE_HEIGHT_FACTOR;
-        const vp = computeViewport(
+        const viewport = computeViewport(
             originX,
             originY,
             window.innerWidth,
@@ -82,14 +83,14 @@ export const createGame = () => {
 
         let grid = buildGrid(
             world,
-            vp.width,
-            vp.height,
-            vp.originX,
-            vp.originY,
+            viewport.width,
+            viewport.height,
+            viewport.originX,
+            viewport.originY,
         );
         if (player) grid = drawUi(grid, player);
         renderToCanvas(
-            ctx,
+            context,
             grid,
             fontSize,
             advance,

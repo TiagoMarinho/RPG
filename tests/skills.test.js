@@ -45,7 +45,6 @@ function makeEnemyEntity({
 
 const worldOf = (...entities) => ({ entities, index: buildIndex(entities) });
 
-// cast the caster's first skill, matching the new cast(world, id, skill) signature
 const castFirst = (world, casterId) => {
     const caster = world.entities.find((e) => e.id === casterId);
     return cast(world, casterId, caster.skills[0]);
