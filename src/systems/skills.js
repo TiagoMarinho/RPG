@@ -3,6 +3,7 @@ import { remove } from "./pool.js";
 import { applyMitigation } from "./damage.js";
 import { applyTint } from "./tint.js";
 import { entitiesInRadius, withEntities } from "./spatial.js";
+import { chebyshev } from "./distance.js";
 
 export const makeSkill = ({
     name,
@@ -83,5 +84,3 @@ const findTarget = (caster, world, range) => {
     }
     return nearest;
 };
-
-const chebyshev = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
