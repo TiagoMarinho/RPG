@@ -24,6 +24,24 @@ export const moveInIndex = (index, entity, from) => {
     return index;
 };
 
+export const replaceEntityInWorld = (world, entity) => {
+    const entities = world.entities.map((e) =>
+        e.id === entity.id ? entity : e,
+    );
+    return { ...world, entities };
+};
+
+export const moveEntityInWorld = (world, fromEntity, toEntity) => {
+    if (
+        fromEntity.position.x === toEntity.position.x &&
+        fromEntity.position.y === toEntity.position.y
+    )
+        return replaceEntityInWorld(world, toEntity);
+    const index = new Map(world.index);
+    moveInIndex(index, toEntity, fromEntity.position);
+    return { ...replaceEntityInWorld(world, toEntity), index };
+};
+
 export const entitiesInRadius = (index, x, y, radius) => {
     const results = [];
     for (let dy = -radius; dy <= radius; dy++) {

@@ -1,7 +1,14 @@
 import { cast } from "./systems/skills.js";
 import { resolveStat } from "./systems/stats.js";
 import { isWalkable, isOccupied } from "./systems/map.js";
-import { entityById, moveInIndex } from "./systems/spatial.js";
+import { entityById, moveEntityInWorld } from "./systems/spatial.js";
+
+const DIRECTIONS = {
+    moveUp: { dx: 0, dy: -1 },
+    moveLeft: { dx: -1, dy: 0 },
+    moveDown: { dx: 0, dy: 1 },
+    moveRight: { dx: 1, dy: 0 },
+};
 
 export const applyPlayerInput = (
     world,
@@ -13,26 +20,7 @@ export const applyPlayerInput = (
     const character = entityById(world.entities, characterId);
     if (!character) return { world, moveAccumulator };
 
-    let dx = 0;
-    let dy = 0;
-    let justMoved = false;
-    if (input.moveUp?.down) {
-        dy -= 1;
-        justMoved = justMoved || input.moveUp.justPressed;
-    }
-    if (input.moveLeft?.down) {
-        dx -= 1;
-        justMoved = justMoved || input.moveLeft.justPressed;
-    }
-    if (input.moveDown?.down) {
-        dy += 1;
-        justMoved = justMoved || input.moveDown.justPressed;
-    }
-    if (input.moveRight?.down) {
-        dx += 1;
-        justMoved = justMoved || input.moveRight.justPressed;
-    }
-
+    const { dx, dy, justMoved } = readDirection(input);
     const moving = dx !== 0 || dy !== 0;
     let newWorld = world;
     let acc = moveAccumulator;
@@ -56,30 +44,32 @@ export const applyPlayerInput = (
         }
 
         if (pos.x !== character.position.x || pos.y !== character.position.y)
-            newWorld = moveCharacter(newWorld, character, pos);
-
-        if (input.attack?.justPressed && character.skills[0]) {
-            const result = cast(newWorld, characterId, character.skills[0]);
-            if (result) newWorld = result.world;
-        }
+            newWorld = moveEntityInWorld(newWorld, character, {
+                ...character,
+                position: pos,
+            });
     } else {
         acc = Math.max(0, acc - dt * 2);
+    }
 
-        if (input.attack?.justPressed && character.skills[0]) {
-            const result = cast(world, characterId, character.skills[0]);
-            if (result) newWorld = result.world;
-        }
+    if (input.attack?.justPressed && character.skills[0]) {
+        const result = cast(newWorld, characterId, character.skills[0]);
+        if (result) newWorld = result.world;
     }
 
     return { world: newWorld, moveAccumulator: acc };
 };
 
-const moveCharacter = (world, character, pos) => {
-    const moved = { ...character, position: pos };
-    const entities = world.entities.map((e) =>
-        e.id === character.id ? moved : e,
-    );
-    const index = new Map(world.index);
-    moveInIndex(index, moved, character.position);
-    return { ...world, entities, index };
+const readDirection = (input) => {
+    let dx = 0;
+    let dy = 0;
+    let justMoved = false;
+    for (const [action, delta] of Object.entries(DIRECTIONS)) {
+        const state = input[action];
+        if (!state?.down) continue;
+        dx += delta.dx;
+        dy += delta.dy;
+        justMoved = justMoved || state.justPressed;
+    }
+    return { dx, dy, justMoved };
 };
