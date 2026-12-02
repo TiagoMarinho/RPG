@@ -6,6 +6,7 @@ export const STAT_KEYS = [
     "healthRegen",
     "manaRegen",
     "moveSpeed",
+    "attackSpeed",
 ];
 
 export const makeStats = (base = {}) => {

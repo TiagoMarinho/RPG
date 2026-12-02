@@ -19,9 +19,9 @@ export const canUse = (skill, caster) => {
     return caster.mana.amount >= skill.manaCost;
 };
 
-export const updateSkill = (skill, dt) => ({
+export const updateSkill = (skill, dt, speed = 1) => ({
     ...skill,
-    cooldownRemaining: Math.max(0, skill.cooldownRemaining - dt),
+    cooldownRemaining: Math.max(0, skill.cooldownRemaining - dt * speed),
 });
 
 export const cast = (world, casterId, skill) => {

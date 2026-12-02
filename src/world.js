@@ -1,4 +1,5 @@
 import { updateSkill } from "./systems/skills.js";
+import { resolveStat } from "./systems/stats.js";
 import { isDead } from "./systems/damage.js";
 import { updateTint } from "./systems/tint.js";
 import { buildIndex, withEntities } from "./systems/spatial.js";
@@ -38,8 +39,12 @@ export const updateWorld = (world, dt) => {
 };
 
 const tickEntityTimers = (entity, dt) => {
+    const speed = resolveStat(entity.stats, "attackSpeed");
     let next = entity.skills
-        ? { ...entity, skills: entity.skills.map((s) => updateSkill(s, dt)) }
+        ? {
+              ...entity,
+              skills: entity.skills.map((s) => updateSkill(s, dt, speed)),
+          }
         : entity;
     next = updateTint(next, dt);
     return next;
