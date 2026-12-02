@@ -19,7 +19,7 @@ import {
     canAttack,
 } from "../systems/enemyAI.js";
 import { isWalkable, isOccupied } from "../systems/map.js";
-import { entityById, moveEntityInWorld } from "../systems/spatial.js";
+import { entityById, replaceEntityInWorld } from "../systems/spatial.js";
 import { withIndicator } from "../systems/indicator.js";
 import { cast } from "../systems/skills.js";
 
@@ -115,26 +115,20 @@ const chase = (entity, dt, world, target) => {
         position: pos,
         ai: { ...entity.ai, state: AI_STATES.chase, moveAccumulator: acc },
     };
-    return {
-        entity: updated,
-        world: moveEntityInWorld(world, entity, updated),
-    };
+    return { entity: updated, world };
 };
 
 const attack = (entity, world) => {
     const skill = entity.skills[0];
     if (!skill) return { entity, world };
 
-    const result = cast(world, entity.id, skill);
+    const freshWorld = replaceEntityInWorld(world, entity);
+    const result = cast(freshWorld, entity.id, skill);
     if (!result) return { entity, world };
 
     const caster = entityById(result.world.entities, entity.id);
     return {
-        entity: {
-            ...caster,
-            indicators: entity.indicators ?? caster.indicators,
-            ai: { ...caster.ai, state: AI_STATES.attack },
-        },
+        entity: { ...caster, ai: { ...caster.ai, state: AI_STATES.attack } },
         world: result.world,
     };
 };
@@ -154,8 +148,5 @@ const wander = (entity, dt, world, state = AI_STATES.wander) => {
         position: pos,
         ai: { ...entity.ai, state, wanderTimer: timer },
     };
-    return {
-        entity: updated,
-        world: moveEntityInWorld(world, entity, updated),
-    };
+    return { entity: updated, world };
 };

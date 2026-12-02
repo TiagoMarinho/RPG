@@ -2,6 +2,7 @@ import { makeGrid, setCell } from "./grid.js";
 import { resolveCell } from "./entity.js";
 import { resolveIndicatorCell } from "./indicator.js";
 import { tileAt, renderTile } from "../systems/map.js";
+import { colors } from "../config.js";
 
 export const buildGrid = (world, width, height, originX = 0, originY = 0) => {
     const grid = makeGrid(width, height);
@@ -23,14 +24,18 @@ export const buildGrid = (world, width, height, originX = 0, originY = 0) => {
     return grid;
 };
 
-// tight monospace pitch: glyphs sit flush like plain text, no per-cell padding
-export const ADVANCE_RATIO = 0.6;
 export const LINE_HEIGHT_FACTOR = 0.9;
 
 const GRID_LINE = "rgba(255, 255, 255, 0.02)";
 
-export const renderToCanvas = (ctx, grid, fontSize, winWidth, winHeight) => {
-    const advance = ctx.measureText("M").width;
+export const renderToCanvas = (
+    ctx,
+    grid,
+    fontSize,
+    advance,
+    winWidth,
+    winHeight,
+) => {
     const lineHeight = fontSize * LINE_HEIGHT_FACTOR;
     const w = grid.width * advance;
     const h = grid.height * lineHeight;
@@ -40,6 +45,9 @@ export const renderToCanvas = (ctx, grid, fontSize, winWidth, winHeight) => {
     ctx.clearRect(0, 0, winWidth, winHeight);
     ctx.save();
     ctx.translate(offsetX, offsetY);
+
+    ctx.fillStyle = colors.empty;
+    ctx.fillRect(0, 0, w, h);
 
     ctx.strokeStyle = GRID_LINE;
     ctx.lineWidth = 1;

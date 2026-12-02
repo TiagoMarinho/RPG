@@ -92,6 +92,7 @@ export const createGame = () => {
             ctx,
             grid,
             fontSize,
+            advance,
             window.innerWidth,
             window.innerHeight,
         );

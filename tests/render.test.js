@@ -91,29 +91,30 @@ describe("render", () => {
             entities: [{ kind: "character", position: { x: 1, y: 1 } }],
         };
         const grid = buildGrid(world, 3, 2, 0, 0);
-        const fills = [];
+        let textDraws = 0;
         const ctx = {
             clearRect: () => {},
             save: () => {},
             restore: () => {},
             translate: () => {},
+            fillRect: () => {},
             beginPath: () => {},
             moveTo: () => {},
             lineTo: () => {},
             stroke: () => {},
             measureText: () => ({ width: 10 }),
-            set fillStyle(v) {
-                fills.push(v);
-            },
+            set fillStyle(v) {},
             get fillStyle() {
                 return "";
             },
             set strokeStyle(v) {},
             set lineWidth(v) {},
-            fillText: () => {},
+            fillText: () => {
+                textDraws += 1;
+            },
         };
-        renderToCanvas(ctx, grid, 13, 800, 600);
-        assert.equal(fills.length, 1);
+        renderToCanvas(ctx, grid, 13, 8, 800, 600);
+        assert.equal(textDraws, 1);
     });
 });
 

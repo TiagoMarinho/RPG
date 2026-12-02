@@ -1,4 +1,4 @@
-export const STAT_KEYS = [
+export const STAT_KEYS = new Set([
     "damage",
     "defense",
     "maxHealth",
@@ -7,7 +7,7 @@ export const STAT_KEYS = [
     "manaRegen",
     "moveSpeed",
     "attackSpeed",
-];
+]);
 
 // multiplier-style stats need a neutral default, not zero
 const STAT_DEFAULTS = { attackSpeed: 1 };
@@ -20,7 +20,7 @@ export const makeStats = (base = {}) => {
 };
 
 export const resolveStat = (stats, key) => {
-    if (!STAT_KEYS.includes(key)) throw new Error(`unknown stat: ${key}`);
+    if (!STAT_KEYS.has(key)) throw new Error(`unknown stat: ${key}`);
     const bonuses = Object.values(stats.bonuses).reduce(
         (sum, bonus) => sum + (bonus[key] ?? 0),
         0,
