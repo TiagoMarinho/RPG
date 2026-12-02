@@ -9,4 +9,6 @@ export const {
     inventory,
     leveling,
     movement,
+    colors,
+    tints,
 } = defaults;

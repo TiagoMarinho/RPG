@@ -3,6 +3,7 @@ import { makeSkill } from "../systems/skills.js";
 import { makeInventory } from "../systems/inventory.js";
 import { makeLeveling } from "../systems/leveling.js";
 import { makePool, add, clampToMax } from "../systems/pool.js";
+import { applyTint } from "../systems/tint.js";
 import { nextEntityId } from "../util/id.js";
 import {
     character as characterConfig,
@@ -32,20 +33,23 @@ export const makeCharacter = ({ x = 0, y = 0, baseStats = {} } = {}) => {
     };
 };
 
-export const updateCharacter = (entity, dt, world) => ({
-    entity: {
-        ...entity,
-        health: clampToMax(
-            add(entity.health, resolveStat(entity.stats, "healthRegen") * dt),
-            resolveStat(entity.stats, "maxHealth"),
-        ),
-        mana: clampToMax(
-            add(entity.mana, resolveStat(entity.stats, "manaRegen") * dt),
-            resolveStat(entity.stats, "maxMana"),
-        ),
-    },
-    world,
-});
+export const updateCharacter = (entity, dt, world) => {
+    const regen = resolveStat(entity.stats, "healthRegen") * dt;
+    const nextHealth = clampToMax(
+        add(entity.health, regen),
+        resolveStat(entity.stats, "maxHealth"),
+    );
+    const nextMana = clampToMax(
+        add(entity.mana, resolveStat(entity.stats, "manaRegen") * dt),
+        resolveStat(entity.stats, "maxMana"),
+    );
+
+    let next = { ...entity, health: nextHealth, mana: nextMana };
+    if (regen > 0 && nextHealth.amount > entity.health.amount)
+        next = applyTint(next, "heal");
+
+    return { entity: next, world };
+};
 
 export const makeAttackSkill = () =>
     makeSkill({ name: "attack", ...attackSkill });

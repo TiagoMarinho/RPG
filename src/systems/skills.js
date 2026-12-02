@@ -1,6 +1,7 @@
 import { resolveStat } from "./stats.js";
 import { remove } from "./pool.js";
 import { applyMitigation } from "./damage.js";
+import { applyTint } from "./tint.js";
 
 export const makeSkill = ({
     name,
@@ -49,7 +50,10 @@ export const cast = (world, casterId, skill) => {
                     ),
                 };
             if (e.id === target.id)
-                return { ...e, health: remove(e.health, mitigated) };
+                return applyTint(
+                    { ...e, health: remove(e.health, mitigated) },
+                    "damage",
+                );
             return e;
         }),
     };

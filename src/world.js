@@ -1,5 +1,6 @@
 import { updateSkill } from "./systems/skills.js";
 import { isDead } from "./systems/damage.js";
+import { updateTint } from "./systems/tint.js";
 import { updateCharacter } from "./entities/character.js";
 import { updateEnemy } from "./entities/enemy.js";
 
@@ -16,7 +17,7 @@ export const addEntity = (world, entity) => ({
 });
 
 export const updateWorld = (world, dt) => {
-    const ticked = world.entities.map((e) => tickSkills(e, dt));
+    const ticked = world.entities.map((e) => tickEntityTimers(e, dt));
 
     let newWorld = { ...world, entities: ticked };
     for (const entity of ticked) {
@@ -39,10 +40,13 @@ export const updateWorld = (world, dt) => {
     };
 };
 
-const tickSkills = (entity, dt) =>
-    entity.skills
+const tickEntityTimers = (entity, dt) => {
+    let next = entity.skills
         ? { ...entity, skills: entity.skills.map((s) => updateSkill(s, dt)) }
         : entity;
+    next = updateTint(next, dt);
+    return next;
+};
 
 const replaceById = (entities, entity) =>
     entities.map((e) => (e.id === entity.id ? entity : e));

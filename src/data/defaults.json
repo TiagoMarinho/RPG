@@ -39,5 +39,17 @@
     },
     "movement": {
         "interval": 0.15
+    },
+    "colors": {
+        "player": "#4af",
+        "enemy": "#f55",
+        "dead": "#666",
+        "unknown": "#888",
+        "empty": "#1a1a2e",
+        "wall": "#555"
+    },
+    "tints": {
+        "damage": { "color": "#f00", "duration": 0.4 },
+        "heal": { "color": "#0fa", "duration": 0.6 }
     }
 }
