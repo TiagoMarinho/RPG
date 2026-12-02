@@ -27,6 +27,8 @@ export const buildGrid = (world, width, height, originX = 0, originY = 0) => {
 export const ADVANCE_RATIO = 0.6;
 export const LINE_HEIGHT_FACTOR = 0.9;
 
+const GRID_LINE = "rgba(255, 255, 255, 0.02)";
+
 export const renderToCanvas = (ctx, grid, fontSize, winWidth, winHeight) => {
     const advance = ctx.measureText("M").width;
     const lineHeight = fontSize * LINE_HEIGHT_FACTOR;
@@ -38,6 +40,21 @@ export const renderToCanvas = (ctx, grid, fontSize, winWidth, winHeight) => {
     ctx.clearRect(0, 0, winWidth, winHeight);
     ctx.save();
     ctx.translate(offsetX, offsetY);
+
+    ctx.strokeStyle = GRID_LINE;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 1; x < grid.width; x++) {
+        const px = Math.round(x * advance) + 0.5;
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, h);
+    }
+    for (let y = 1; y < grid.height; y++) {
+        const py = Math.round(y * lineHeight) + 0.5;
+        ctx.moveTo(0, py);
+        ctx.lineTo(w, py);
+    }
+    ctx.stroke();
 
     for (let y = 0; y < grid.height; y++) {
         for (let x = 0; x < grid.width; x++) {
