@@ -51,11 +51,11 @@ describe("render", () => {
         assert.equal(updated.tint, undefined);
     });
 
-    it("setCell places a value without mutating", () => {
+    it("setCell writes a value in place", () => {
         const grid = makeGrid(3, 2);
         const next = setCell(grid, 1, 1, { text: "X", fg: "#fff" });
-        assert.deepEqual(next.cells[1][1], { text: "X", fg: "#fff" });
-        assert.equal(grid.cells[1][1], null);
+        assert.equal(next, grid);
+        assert.deepEqual(grid.cells[1][1], { text: "X", fg: "#fff" });
     });
 
     it("setCell ignores out-of-bounds", () => {

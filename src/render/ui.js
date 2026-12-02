@@ -10,27 +10,24 @@ const BG = colors.empty;
 const BORDER = "#555";
 
 const fillRect = (grid, x, y, w, h, fg) => {
-    let g = grid;
     for (let dy = 0; dy < h; dy++)
         for (let dx = 0; dx < w; dx++)
-            g = setCell(g, x + dx, y + dy, { text: " ", fg });
-    return g;
+            setCell(grid, x + dx, y + dy, { text: " ", fg });
+    return grid;
 };
 
 const drawBorder = (grid, x, y, w, h, fg) => {
-    let g = grid;
     for (let dy = 0; dy < h; dy++) {
-        g = setCell(g, x, y + dy, { text: "[", fg });
-        g = setCell(g, x + w - 1, y + dy, { text: "]", fg });
+        setCell(grid, x, y + dy, { text: "[", fg });
+        setCell(grid, x + w - 1, y + dy, { text: "]", fg });
     }
-    return g;
+    return grid;
 };
 
 const drawText = (grid, x, y, text, fg) => {
-    let g = grid;
     for (let i = 0; i < text.length; i++)
-        g = setCell(g, x + i, y, { text: text[i], fg });
-    return g;
+        setCell(grid, x + i, y, { text: text[i], fg });
+    return grid;
 };
 
 const barString = (current, max) => {
@@ -71,11 +68,11 @@ const drawSkillBar = (grid, skills, mana) => {
     const x = Math.floor((grid.width - barW) / 2);
     const y = grid.height - barH - 1;
 
-    let g = fillRect(grid, x - 1, y - 1, barW + 2, barH + 2, BG);
+    fillRect(grid, x - 1, y - 1, barW + 2, barH + 2, BG);
 
     for (let dy = 0; dy < barH + 2; dy++) {
-        g = setCell(g, x - 1, y - 1 + dy, { text: "[", fg: BORDER });
-        g = setCell(g, x + barW, y - 1 + dy, { text: "]", fg: BORDER });
+        setCell(grid, x - 1, y - 1 + dy, { text: "[", fg: BORDER });
+        setCell(grid, x + barW, y - 1 + dy, { text: "]", fg: BORDER });
     }
 
     for (let i = 0; i < slots.length; i++) {
@@ -84,11 +81,11 @@ const drawSkillBar = (grid, skills, mana) => {
         const flashRatio = slots[i].readyFlash / READY_FLASH;
         const fg =
             flashRatio > 0 ? blendColor(baseFg, "#0fa", flashRatio) : baseFg;
-        g = drawText(g, sx + SLOT_PAD, y, slots[i].name, fg);
-        g = drawText(g, sx + SLOT_PAD, y + 1, slots[i].status, fg);
+        drawText(grid, sx + SLOT_PAD, y, slots[i].name, fg);
+        drawText(grid, sx + SLOT_PAD, y + 1, slots[i].status, fg);
     }
 
-    return g;
+    return grid;
 };
 
 export const drawUi = (grid, character) => {
@@ -115,14 +112,16 @@ export const drawUi = (grid, character) => {
     const panelW = contentW + 2;
     const panelH = lines.length;
 
-    let g = fillRect(grid, PANEL_X, PANEL_Y, panelW, panelH, BG);
-    g = drawBorder(g, PANEL_X, PANEL_Y, panelW, panelH, BORDER);
+    fillRect(grid, PANEL_X, PANEL_Y, panelW, panelH, BG);
+    drawBorder(grid, PANEL_X, PANEL_Y, panelW, panelH, BORDER);
 
     for (let i = 0; i < lines.length; i++) {
-        g = drawText(g, PANEL_X + 1, PANEL_Y + i, lines[i].text, lines[i].fg);
+        drawText(grid, PANEL_X + 1, PANEL_Y + i, lines[i].text, lines[i].fg);
     }
 
-    g = drawSkillBar(g, character.skills, character.mana?.amount ?? Infinity);
-
-    return g;
+    return drawSkillBar(
+        grid,
+        character.skills,
+        character.mana?.amount ?? Infinity,
+    );
 };
