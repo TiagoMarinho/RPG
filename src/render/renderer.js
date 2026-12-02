@@ -1,5 +1,6 @@
 import { makeGrid, setCell } from "./grid.js";
 import { resolveCell } from "./entity.js";
+import { resolveIndicatorCell } from "./indicator.js";
 import { tileAt, renderTile } from "../systems/map.js";
 
 export const buildGrid = (world, width, height, originX = 0, originY = 0) => {
@@ -15,6 +16,9 @@ export const buildGrid = (world, width, height, originX = 0, originY = 0) => {
         const y = entity.position.y - originY;
         if (x < 0 || x >= width || y < 0 || y >= height) continue;
         setCell(grid, x, y, resolveCell(entity));
+
+        const indicator = resolveIndicatorCell(entity);
+        if (indicator && y - 1 >= 0) setCell(grid, x, y - 1, indicator);
     }
     return grid;
 };

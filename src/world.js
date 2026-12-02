@@ -2,6 +2,7 @@ import { updateSkill } from "./systems/skills.js";
 import { resolveStat } from "./systems/stats.js";
 import { isDead } from "./systems/damage.js";
 import { updateTint } from "./systems/tint.js";
+import { tickIndicators } from "./systems/indicator.js";
 import { moveInIndex, withEntities } from "./systems/spatial.js";
 import { updateCharacter } from "./entities/character.js";
 import { updateEnemy } from "./entities/enemy.js";
@@ -61,6 +62,7 @@ const tickEntityTimers = (entity, dt) => {
           }
         : entity;
     next = updateTint(next, dt);
+    next = tickIndicators(next, dt);
     return next;
 };
 

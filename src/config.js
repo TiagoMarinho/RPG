@@ -11,6 +11,7 @@ export const {
     map,
     spawn,
     relations,
+    indicators,
     character,
     enemy,
     attackSkill,

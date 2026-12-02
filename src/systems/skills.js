@@ -5,7 +5,8 @@ import { applyTint } from "./tint.js";
 import { entityById, entitiesInRadius } from "./spatial.js";
 import { chebyshev } from "./distance.js";
 import { isHostile } from "./faction.js";
-import { relations } from "../config.js";
+import { withIndicator } from "./indicator.js";
+import { relations, indicators as indicatorConfig } from "../config.js";
 
 export const READY_FLASH = 0.3;
 
@@ -70,11 +71,19 @@ export const cast = (world, casterId, skill, target = undefined) => {
                         : s,
                 ),
             };
-        if (resolvedTarget && e.id === resolvedTarget.id)
-            return applyTint(
-                { ...e, health: remove(e.health, mitigated) },
-                "damage",
-            );
+        if (resolvedTarget && e.id === resolvedTarget.id) {
+            const damaged = {
+                ...e,
+                health: remove(e.health, mitigated),
+            };
+            const withNumber = withIndicator(damaged, {
+                type: "damage",
+                amount: Math.round(mitigated),
+                ttl: indicatorConfig.damage,
+                maxTtl: indicatorConfig.damage,
+            });
+            return applyTint(withNumber, "damage");
+        }
         return e;
     });
     const newWorld = { ...world, entities };

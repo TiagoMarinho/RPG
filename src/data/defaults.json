@@ -12,6 +12,11 @@
             "enemy|player": "hostile"
         }
     },
+    "indicators": {
+        "alert": 1.0,
+        "lost": 1.5,
+        "damage": 0.8
+    },
     "character": {
         "start": {
             "x": 5,

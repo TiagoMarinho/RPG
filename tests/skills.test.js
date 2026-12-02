@@ -99,6 +99,18 @@ describe("skills", () => {
         assert.equal(target.health.amount, 15);
     });
 
+    it("cast attaches a damage indicator to the target", () => {
+        const world = worldOf(
+            makeCasterEntity({ damage: 15 }),
+            makeEnemyEntity(),
+        );
+        const result = castFirst(world, "c");
+        const target = result.world.entities.find((e) => e.id === "e");
+        const indicator = target.indicators.find((i) => i.type === "damage");
+        assert.ok(indicator);
+        assert.equal(indicator.amount, 15);
+    });
+
     it("cast consumes mana and sets cooldown on the caster", () => {
         const world = worldOf(
             makeCasterEntity({ damage: 15 }),

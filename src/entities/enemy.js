@@ -17,7 +17,9 @@ import {
 } from "../systems/enemyAI.js";
 import { isWalkable, isOccupied } from "../systems/map.js";
 import { entityById, moveInIndex } from "../systems/spatial.js";
+import { withIndicator } from "../systems/indicator.js";
 import { cast } from "../systems/skills.js";
+import { indicators as indicatorConfig } from "../config.js";
 
 const SIGHT_RANGE = 8;
 const WANDER_INTERVAL = 1.0;
@@ -46,20 +48,44 @@ export const makeEnemy = ({
     health: makePool(health),
     mana: makePool(20),
     skills: [makeSkill({ name: "attack", ...attackSkill })],
-    ai: { state: "idle", moveAccumulator: 0, wanderTimer: 0 },
+    ai: { state: "wander", moveAccumulator: 0, wanderTimer: 0 },
 });
+
+const HUNTING_STATES = ["alert", "chase", "attack"];
 
 export const updateEnemy = (entity, dt, world) => {
     const regened = regenPools(entity, dt);
     const target = perceive(regened, world, SIGHT_RANGE);
+    const wasHunting = HUNTING_STATES.includes(entity.ai.state);
 
-    if (!target) return wander(regened, dt, world);
+    if (!target) {
+        const noticedLoss = wasHunting
+            ? withIndicator(regened, makeLost())
+            : regened;
+        return wander(noticedLoss, dt, world, "lost");
+    }
 
-    if (canAttack(regened, target, regened.skills[0]?.range ?? 1))
-        return attack(regened, world, target);
+    const justNoticed = !wasHunting
+        ? withIndicator(regened, makeAlert())
+        : regened;
 
-    return chase(regened, dt, world, target);
+    if (canAttack(justNoticed, target, justNoticed.skills[0]?.range ?? 1))
+        return attack(justNoticed, world);
+
+    return chase(justNoticed, dt, world, target);
 };
+
+const makeAlert = () => ({
+    type: "alert",
+    ttl: indicatorConfig.alert,
+    maxTtl: indicatorConfig.alert,
+});
+
+const makeLost = () => ({
+    type: "lost",
+    ttl: indicatorConfig.lost,
+    maxTtl: indicatorConfig.lost,
+});
 
 const regenPools = (entity, dt) => {
     const healthRegen = resolveStat(entity.stats, "healthRegen") * dt;
@@ -93,25 +119,30 @@ const chase = (entity, dt, world, target) => {
     const updated = {
         ...entity,
         position: pos,
-        ai: { ...entity.ai, moveAccumulator: acc },
+        ai: { ...entity.ai, state: "chase", moveAccumulator: acc },
     };
     return { entity: updated, world: moveEntity(world, entity, updated) };
 };
 
-const attack = (entity, world, target) => {
+const attack = (entity, world) => {
     const skill = entity.skills[0];
     if (!skill) return { entity, world };
 
     const result = cast(world, entity.id, skill);
     if (!result) return { entity, world };
 
+    const caster = entityById(result.world.entities, entity.id);
     return {
-        entity: entityById(result.world.entities, entity.id),
+        entity: {
+            ...caster,
+            indicators: entity.indicators ?? caster.indicators,
+            ai: { ...caster.ai, state: "attack" },
+        },
         world: result.world,
     };
 };
 
-const wander = (entity, dt, world) => {
+const wander = (entity, dt, world, state = "wander") => {
     let timer = entity.ai.wanderTimer + dt;
     let pos = entity.position;
 
@@ -124,7 +155,7 @@ const wander = (entity, dt, world) => {
     const updated = {
         ...entity,
         position: pos,
-        ai: { ...entity.ai, wanderTimer: timer },
+        ai: { ...entity.ai, state, wanderTimer: timer },
     };
     return { entity: updated, world: moveEntity(world, entity, updated) };
 };
