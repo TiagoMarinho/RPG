@@ -37,6 +37,36 @@ const barString = (current, max) => {
     return "#".repeat(filled) + ".".repeat(BAR_WIDTH - filled);
 };
 
+const drawSkillBar = (grid, skills) => {
+    if (!skills || skills.length === 0) return grid;
+
+    const slots = skills.map((skill) => {
+        const label = skill.name.slice(0, 6);
+        if (skill.cooldownRemaining > 0)
+            return {
+                text: `[${label} ${skill.cooldownRemaining.toFixed(1)}]`,
+                fg: "#666",
+            };
+        return { text: `[${label}]`, fg: colors.player };
+    });
+
+    const barText = slots.map((s) => s.text).join(" ");
+    const x = Math.floor((grid.width - barText.length) / 2);
+    const y = grid.height - 2;
+
+    let g = fillRect(grid, x - 1, y, barText.length + 2, 1, BG);
+    g = setCell(g, x - 1, y, { text: "[", fg: BORDER });
+    g = setCell(g, x + barText.length, y, { text: "]", fg: BORDER });
+
+    let cx = x;
+    for (const slot of slots) {
+        g = drawText(g, cx, y, slot.text, slot.fg);
+        cx += slot.text.length + 1;
+    }
+
+    return g;
+};
+
 export const drawUi = (grid, character) => {
     if (!character) return grid;
 
@@ -67,6 +97,8 @@ export const drawUi = (grid, character) => {
     for (let i = 0; i < lines.length; i++) {
         g = drawText(g, PANEL_X + 1, PANEL_Y + i, lines[i].text, lines[i].fg);
     }
+
+    g = drawSkillBar(g, character.skills);
 
     return g;
 };

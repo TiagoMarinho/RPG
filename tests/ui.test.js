@@ -12,6 +12,7 @@ const makeCharacter = (overrides = {}) => ({
     stats: { base: { maxHealth: 100, maxMana: 50 } },
     leveling: { level: 3, experience: 450 },
     gold: 42,
+    skills: [{ name: "attack", cooldownRemaining: 0, cooldown: 0.5 }],
     ...overrides,
 });
 
@@ -58,6 +59,23 @@ describe("drawUi", () => {
         const cells = g.cells[1];
         const bracketIdx = cells.findIndex((c) => c?.text === "]");
         assert.notEqual(cells[bracketIdx - 1].text, " ");
+    });
+
+    it("draws skill bar at bottom center", () => {
+        const grid = makeGrid(40, 20);
+        const g = drawUi(grid, makeCharacter());
+        const row = rowText(g, 18);
+        assert.match(row, /\[attack\]/);
+    });
+
+    it("shows cooldown on skill bar", () => {
+        const grid = makeGrid(40, 20);
+        const char = makeCharacter({
+            skills: [{ name: "attack", cooldownRemaining: 0.3, cooldown: 0.5 }],
+        });
+        const g = drawUi(grid, char);
+        const row = rowText(g, 18);
+        assert.match(row, /0\.3/);
     });
 
     it("returns grid unchanged when character is null", () => {
