@@ -36,8 +36,12 @@ export const createGame = () => {
 
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    ctx.font = `${camera.cellHeight}px "Courier New", monospace`;
-    ctx.textBaseline = "top";
+    const cellSize = camera.cellSize;
+    const fontSize = Math.floor(cellSize * 0.85);
+    const font = `${fontSize}px "Courier New", monospace`;
+    ctx.font = font;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "left";
     document.body.appendChild(canvas);
 
     let input = makeInputState();
@@ -73,14 +77,16 @@ export const createGame = () => {
         world = updateWorld(playerResult.world, dt);
         moveAccumulator = playerResult.moveAccumulator;
 
-        const width = Math.floor(window.innerWidth / camera.cellWidth);
-        const height = Math.floor(window.innerHeight / camera.cellHeight);
+        const width = Math.ceil(window.innerWidth / cellSize);
+        const height = Math.ceil(window.innerHeight / cellSize);
         const player = world.entities.find((e) => e.id === character.id);
         const originX = player.position.x - Math.floor(width / 2);
         const originY = player.position.y - Math.floor(height / 2);
 
         const grid = buildGrid(world, width, height, originX, originY);
-        renderToCanvas(ctx, grid, camera.cellWidth, camera.cellHeight);
+        const offsetX = (window.innerWidth - width * cellSize) / 2;
+        const offsetY = (window.innerHeight - height * cellSize) / 2;
+        renderToCanvas(ctx, grid, cellSize, offsetX, offsetY);
 
         input = endFrame(input);
         requestAnimationFrame(loop);

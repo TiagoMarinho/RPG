@@ -5,7 +5,13 @@ import { renderEntity, resolveCell } from "../src/render/entity.js";
 import { applyTint, updateTint } from "../src/systems/tint.js";
 import { blendColor, parseColor, toHex } from "../src/util/color.js";
 import { buildGrid, renderToCanvas } from "../src/render/renderer.js";
-import { makeMap, tileAt, isWalkable, renderTile } from "../src/systems/map.js";
+import {
+    makeMap,
+    tileAt,
+    isWalkable,
+    isOccupied,
+    renderTile,
+} from "../src/systems/map.js";
 
 describe("render", () => {
     it("renderEntity by kind", () => {
@@ -77,23 +83,36 @@ describe("render", () => {
         assert.equal(grid.cells[2][2].text, "@");
     });
 
-    it("renderToCanvas draws cells", () => {
+    it("renderToCanvas draws non-space cells", () => {
         const worldMap = makeMap();
-        const world = { map: worldMap, entities: [] };
+        const world = {
+            map: worldMap,
+            entities: [{ kind: "character", position: { x: 1, y: 1 } }],
+        };
         const grid = buildGrid(world, 3, 2, 0, 0);
         const fills = [];
         const ctx = {
             clearRect: () => {},
+            save: () => {},
+            restore: () => {},
+            translate: () => {},
+            beginPath: () => {},
+            moveTo: () => {},
+            lineTo: () => {},
+            stroke: () => {},
+            measureText: () => ({ width: 10 }),
             set fillStyle(v) {
                 fills.push(v);
             },
             get fillStyle() {
                 return "";
             },
+            set strokeStyle(v) {},
+            set lineWidth(v) {},
             fillText: () => {},
         };
-        renderToCanvas(ctx, grid, 10, 20);
-        assert.equal(fills.length, 6);
+        renderToCanvas(ctx, grid, 16);
+        assert.equal(fills.length, 1);
     });
 });
 
@@ -114,6 +133,16 @@ describe("map", () => {
         const m = makeMap();
         assert.equal(isWalkable(m, -1, 5), false);
         assert.equal(isWalkable(m, 5, 5), true);
+    });
+
+    it("isOccupied detects an entity on a tile", () => {
+        const entities = [
+            { id: 1, position: { x: 3, y: 4 } },
+            { id: 2, position: { x: 9, y: 9 } },
+        ];
+        assert.equal(isOccupied(entities, 3, 4), true);
+        assert.equal(isOccupied(entities, 0, 0), false);
+        assert.equal(isOccupied(entities, 3, 4, 1), false);
     });
 
     it("renderTile returns styled cell", () => {

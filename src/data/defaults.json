@@ -57,7 +57,6 @@
         "heal": { "color": "#0fa", "duration": 0.6 }
     },
     "camera": {
-        "cellWidth": 9,
-        "cellHeight": 18
+        "cellSize": 16
     }
 }
