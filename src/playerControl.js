@@ -1,6 +1,7 @@
 import { cast } from "./systems/skills.js";
 import { movement } from "./config.js";
 import { isWalkable, isOccupied } from "./systems/map.js";
+import { withEntities } from "./systems/spatial.js";
 
 const MOVE_INTERVAL = movement.interval;
 
@@ -53,12 +54,12 @@ export const applyPlayerInput = (
             )
                 break;
             pos = { x: newX, y: newY };
-            newWorld = {
-                ...newWorld,
-                entities: newWorld.entities.map((e) =>
+            newWorld = withEntities(
+                newWorld,
+                newWorld.entities.map((e) =>
                     e.id === characterId ? { ...e, position: pos } : e,
                 ),
-            };
+            );
         }
 
         if (input.attack?.justPressed && character.skills[0]) {

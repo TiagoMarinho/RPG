@@ -6,6 +6,12 @@ export const buildIndex = (entities) => {
     return index;
 };
 
+export const withEntities = (world, entities) => ({
+    ...world,
+    entities,
+    index: buildIndex(entities),
+});
+
 export const entityAt = (index, x, y) => index.get(key(x, y));
 
 export const entitiesInRadius = (index, x, y, radius) => {

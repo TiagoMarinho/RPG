@@ -2,7 +2,7 @@ import { resolveStat } from "./stats.js";
 import { remove } from "./pool.js";
 import { applyMitigation } from "./damage.js";
 import { applyTint } from "./tint.js";
-import { entitiesInRadius } from "./spatial.js";
+import { entitiesInRadius, withEntities } from "./spatial.js";
 
 export const makeSkill = ({
     name,
@@ -35,29 +35,27 @@ export const cast = (world, casterId, skill) => {
         resolveStat(target.stats, "defense"),
     );
 
-    const newWorld = {
-        ...world,
-        entities: world.entities.map((e) => {
-            if (e.id === casterId)
-                return {
-                    ...e,
-                    mana: e.mana
-                        ? { ...e.mana, amount: e.mana.amount - skill.manaCost }
-                        : e.mana,
-                    skills: e.skills.map((s) =>
-                        s.name === skill.name
-                            ? { ...s, cooldownRemaining: s.cooldown }
-                            : s,
-                    ),
-                };
-            if (e.id === target.id)
-                return applyTint(
-                    { ...e, health: remove(e.health, mitigated) },
-                    "damage",
-                );
-            return e;
-        }),
-    };
+    const entities = world.entities.map((e) => {
+        if (e.id === casterId)
+            return {
+                ...e,
+                mana: e.mana
+                    ? { ...e.mana, amount: e.mana.amount - skill.manaCost }
+                    : e.mana,
+                skills: e.skills.map((s) =>
+                    s.name === skill.name
+                        ? { ...s, cooldownRemaining: s.cooldown }
+                        : s,
+                ),
+            };
+        if (e.id === target.id)
+            return applyTint(
+                { ...e, health: remove(e.health, mitigated) },
+                "damage",
+            );
+        return e;
+    });
+    const newWorld = withEntities(world, entities);
 
     return {
         world: newWorld,
