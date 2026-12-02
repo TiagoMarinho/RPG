@@ -41,16 +41,24 @@ const barString = (current, max) => {
 
 const SLOT_PAD = 1;
 
-const drawSkillBar = (grid, skills) => {
+const drawSkillBar = (grid, skills, mana) => {
     if (!skills || skills.length === 0) return grid;
 
     const slots = skills.map((skill) => {
         const name = skill.name.slice(0, 8);
         const onCooldown = skill.cooldownRemaining > 0;
+        const noMana = mana < skill.manaCost;
         const status = onCooldown
             ? `${skill.cooldownRemaining.toFixed(1)}s`
-            : "ready";
-        return { name, status, onCooldown, readyFlash: skill.readyFlash ?? 0 };
+            : noMana
+              ? "no mana"
+              : "ready";
+        return {
+            name,
+            status,
+            onCooldown: onCooldown || noMana,
+            readyFlash: skill.readyFlash ?? 0,
+        };
     });
 
     const slotW =
@@ -114,7 +122,7 @@ export const drawUi = (grid, character) => {
         g = drawText(g, PANEL_X + 1, PANEL_Y + i, lines[i].text, lines[i].fg);
     }
 
-    g = drawSkillBar(g, character.skills);
+    g = drawSkillBar(g, character.skills, character.mana?.amount ?? Infinity);
 
     return g;
 };

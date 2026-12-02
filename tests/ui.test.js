@@ -12,7 +12,14 @@ const makeCharacter = (overrides = {}) => ({
     stats: { base: { maxHealth: 100, maxMana: 50 } },
     leveling: { level: 3, experience: 450 },
     gold: 42,
-    skills: [{ name: "attack", cooldownRemaining: 0, cooldown: 0.5 }],
+    skills: [
+        {
+            name: "attack",
+            manaCost: 5,
+            cooldownRemaining: 0,
+            cooldown: 0.5,
+        },
+    ],
     ...overrides,
 });
 
@@ -78,11 +85,26 @@ describe("drawUi", () => {
     it("shows cooldown on second row when on cooldown", () => {
         const grid = makeGrid(40, 20);
         const char = makeCharacter({
-            skills: [{ name: "attack", cooldownRemaining: 0.3, cooldown: 0.5 }],
+            skills: [
+                {
+                    name: "attack",
+                    manaCost: 5,
+                    cooldownRemaining: 0.3,
+                    cooldown: 0.5,
+                },
+            ],
         });
         const g = drawUi(grid, char);
         const row2 = rowText(g, 18);
         assert.match(row2, /0\.3s/);
+    });
+
+    it("shows no mana when mana is insufficient", () => {
+        const grid = makeGrid(40, 20);
+        const char = makeCharacter({ mana: { amount: 2 } });
+        const g = drawUi(grid, char);
+        const row2 = rowText(g, 18);
+        assert.match(row2, /no mana/);
     });
 
     it("returns grid unchanged when character is null", () => {
