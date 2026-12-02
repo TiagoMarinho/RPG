@@ -1,5 +1,5 @@
 import { makeStats } from "../systems/stats.js";
-import { makePool } from "../systems/pool.js";
+import { makePool, add, clampToMax } from "../systems/pool.js";
 import { makeSkill } from "../systems/skills.js";
 import { nextEntityId } from "../util/id.js";
 import { enemy as enemyConfig, attackSkill } from "../config.js";
@@ -29,6 +29,10 @@ export const makeEnemy = ({
     stats: makeStats({
         damage: enemyConfig.damage,
         moveSpeed: enemyConfig.moveSpeed,
+        maxHealth: health,
+        maxMana: 20,
+        manaRegen: 5,
+        healthRegen: 1,
         ...baseStats,
     }),
     health: makePool(health),
@@ -38,14 +42,31 @@ export const makeEnemy = ({
 });
 
 export const updateEnemy = (entity, dt, world) => {
-    const target = perceive(entity, world, SIGHT_RANGE);
+    const regened = regenPools(entity, dt);
+    const target = perceive(regened, world, SIGHT_RANGE);
 
-    if (!target) return wander(entity, dt, world);
+    if (!target) return wander(regened, dt, world);
 
-    if (canAttack(entity, target, entity.skills[0]?.range ?? 1))
-        return attack(entity, world, target);
+    if (canAttack(regened, target, regened.skills[0]?.range ?? 1))
+        return attack(regened, world, target);
 
-    return chase(entity, dt, world, target);
+    return chase(regened, dt, world, target);
+};
+
+const regenPools = (entity, dt) => {
+    const healthRegen = resolveStat(entity.stats, "healthRegen") * dt;
+    const manaRegen = resolveStat(entity.stats, "manaRegen") * dt;
+    return {
+        ...entity,
+        health: clampToMax(
+            add(entity.health, healthRegen),
+            resolveStat(entity.stats, "maxHealth"),
+        ),
+        mana: clampToMax(
+            add(entity.mana, manaRegen),
+            resolveStat(entity.stats, "maxMana"),
+        ),
+    };
 };
 
 const chase = (entity, dt, world, target) => {

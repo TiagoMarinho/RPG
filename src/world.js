@@ -21,6 +21,7 @@ export const updateWorld = (world, dt) => {
 
     let newWorld = { ...world, entities: ticked };
     for (const entity of ticked) {
+        if (isDead(entity)) continue;
         const update = UPDATERS[entity.kind];
         if (!update) continue;
         const { entity: nextEntity, world: nextWorld } = update(
