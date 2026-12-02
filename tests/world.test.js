@@ -69,4 +69,18 @@ describe("world", () => {
             originalHealth,
         );
     });
+
+    it("applies damage from an earlier entity to a later one in the same tick", () => {
+        const enemy = makeEnemy({ x: 5, y: 5 });
+        const character = makeCharacter({ x: 6, y: 5 });
+        // enemy first so it is processed before the character it damages
+        let world = makeWorld();
+        world = addEntity(world, enemy);
+        world = addEntity(world, character);
+
+        const next = updateWorld(world, 0.1);
+        const nextCharacter = next.entities.find((e) => e.id === character.id);
+        // enemy deals damage (5) minus character defense (0); regen is tiny
+        assert.ok(nextCharacter.health.amount < character.health.amount);
+    });
 });
