@@ -1,10 +1,9 @@
-import { makeStats, resolveStat } from "../systems/stats.js";
+import { makeStats } from "../systems/stats.js";
 import { makeSkill } from "../systems/skills.js";
 import { makeInventory } from "../systems/inventory.js";
 import { makeLeveling } from "../systems/leveling.js";
 import { makePool } from "../systems/pool.js";
 import { regenPools } from "../systems/regen.js";
-import { applyTint } from "../systems/tint.js";
 import { nextEntityId } from "../util/id.js";
 import {
     character as characterConfig,
@@ -42,11 +41,6 @@ export const makeCharacter = ({
 
 export const updateCharacter = (entity, dt, world) => {
     const next = regenPools(entity, dt);
-    const healed = next.health.amount > entity.health.amount;
-    const alreadyHealing = entity.tint?.name === "heal";
-    if (healed && !alreadyHealing)
-        return { entity: applyTint(next, "heal"), world };
-
     return { entity: next, world };
 };
 
