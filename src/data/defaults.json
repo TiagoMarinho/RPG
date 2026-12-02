@@ -1,16 +1,10 @@
 {
-    "grid": {
-        "width": 50,
-        "height": 25
-    },
     "map": {
         "width": 200,
         "height": 150
     },
     "spawn": {
-        "enemyCount": 8,
-        "min": 3,
-        "max": 12
+        "enemyCount": 8
     },
     "character": {
         "start": {

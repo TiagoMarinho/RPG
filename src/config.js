@@ -1,7 +1,6 @@
 import defaults from "./data/defaults.json" with { type: "json" };
 
 export const {
-    grid,
     map,
     spawn,
     character,
@@ -14,4 +13,3 @@ export const {
     tints,
     camera,
 } = defaults;
-
