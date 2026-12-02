@@ -27,7 +27,9 @@
             "maxMana": 50,
             "damage": 10,
             "moveSpeed": 4,
-            "attackSpeed": 1
+            "attackSpeed": 1,
+            "healthRegen": 1,
+            "manaRegen": 2
         }
     },
     "enemy": {
