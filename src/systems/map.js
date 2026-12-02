@@ -1,4 +1,5 @@
 import { map, colors } from "../config.js";
+import { entityAt } from "./spatial.js";
 
 export const makeMap = () => ({
     width: map.width,
@@ -16,10 +17,10 @@ export const tileAt = (worldMap, x, y) => {
 
 export const isWalkable = (worldMap, x, y) => tileAt(worldMap, x, y) !== "#";
 
-export const isOccupied = (entities, x, y, ignoreId) =>
-    entities.some(
-        (e) => e.id !== ignoreId && e.position.x === x && e.position.y === y,
-    );
+export const isOccupied = (world, x, y, ignoreId) => {
+    const e = entityAt(world.index, x, y);
+    return e !== undefined && e.id !== ignoreId;
+};
 
 export const renderTile = (tile) => {
     if (tile === "#") return { text: "#", fg: colors.wall };

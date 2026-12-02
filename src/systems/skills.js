@@ -2,6 +2,7 @@ import { resolveStat } from "./stats.js";
 import { remove } from "./pool.js";
 import { applyMitigation } from "./damage.js";
 import { applyTint } from "./tint.js";
+import { entitiesInRadius } from "./spatial.js";
 
 export const makeSkill = ({
     name,
@@ -65,9 +66,15 @@ export const cast = (world, casterId, skill) => {
 };
 
 const findTarget = (caster, world, range) => {
+    const candidates = entitiesInRadius(
+        world.index,
+        caster.position.x,
+        caster.position.y,
+        range,
+    );
     let nearest = null;
     let nearestDist = range;
-    for (const entity of world.entities) {
+    for (const entity of candidates) {
         if (entity.id === caster.id) continue;
         if (!entity.health) continue;
         const dist = chebyshev(caster.position, entity.position);

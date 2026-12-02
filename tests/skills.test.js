@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { makeSkill, canUse, updateSkill, cast } from "../src/systems/skills.js";
 import { makeStats } from "../src/systems/stats.js";
+import { buildIndex } from "../src/systems/spatial.js";
 
 function makeCasterEntity({
     id = "c",
@@ -39,7 +40,7 @@ function makeEnemyEntity({
     };
 }
 
-const worldOf = (...entities) => ({ entities });
+const worldOf = (...entities) => ({ entities, index: buildIndex(entities) });
 
 // cast the caster's first skill, matching the new cast(world, id, skill) signature
 const castFirst = (world, casterId) => {

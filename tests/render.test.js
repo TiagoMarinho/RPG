@@ -12,6 +12,7 @@ import {
     isOccupied,
     renderTile,
 } from "../src/systems/map.js";
+import { buildIndex } from "../src/systems/spatial.js";
 
 describe("render", () => {
     it("renderEntity by kind", () => {
@@ -140,9 +141,10 @@ describe("map", () => {
             { id: 1, position: { x: 3, y: 4 } },
             { id: 2, position: { x: 9, y: 9 } },
         ];
-        assert.equal(isOccupied(entities, 3, 4), true);
-        assert.equal(isOccupied(entities, 0, 0), false);
-        assert.equal(isOccupied(entities, 3, 4, 1), false);
+        const world = { entities, index: buildIndex(entities) };
+        assert.equal(isOccupied(world, 3, 4), true);
+        assert.equal(isOccupied(world, 0, 0), false);
+        assert.equal(isOccupied(world, 3, 4, 1), false);
     });
 
     it("renderTile returns styled cell", () => {

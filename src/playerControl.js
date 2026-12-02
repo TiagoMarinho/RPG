@@ -49,7 +49,7 @@ export const applyPlayerInput = (
             const newY = pos.y + dy;
             if (
                 !isWalkable(world.map, newX, newY) ||
-                isOccupied(newWorld.entities, newX, newY, characterId)
+                isOccupied(newWorld, newX, newY, characterId)
             )
                 break;
             pos = { x: newX, y: newY };

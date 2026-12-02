@@ -24,8 +24,7 @@ export const createWorld = () => {
             x: randInt(1, mapConfig.width - 2),
             y: randInt(1, mapConfig.height - 2),
         });
-        if (isOccupied(world.entities, enemy.position.x, enemy.position.y))
-            continue;
+        if (isOccupied(world, enemy.position.x, enemy.position.y)) continue;
         world = addEntity(world, enemy);
     }
 
