@@ -1,12 +1,13 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { withIndicator, tickIndicators } from "../src/systems/indicator.js";
+import { INDICATOR_TYPES } from "../src/config.js";
 
 describe("indicator", () => {
     it("withIndicator appends without mutating", () => {
         const entity = { id: 1 };
         const next = withIndicator(entity, {
-            type: "alert",
+            type: INDICATOR_TYPES.alert,
             ttl: 1,
             maxTtl: 1,
         });
@@ -17,10 +18,10 @@ describe("indicator", () => {
     it("withIndicator stacks multiple indicators", () => {
         const entity = {
             id: 1,
-            indicators: [{ type: "alert", ttl: 1, maxTtl: 1 }],
+            indicators: [{ type: INDICATOR_TYPES.alert, ttl: 1, maxTtl: 1 }],
         };
         const next = withIndicator(entity, {
-            type: "damage",
+            type: INDICATOR_TYPES.damage,
             amount: 5,
             ttl: 0.8,
             maxTtl: 0.8,
@@ -32,13 +33,18 @@ describe("indicator", () => {
         const entity = {
             id: 1,
             indicators: [
-                { type: "alert", ttl: 0.5, maxTtl: 1 },
-                { type: "damage", amount: 3, ttl: 0.2, maxTtl: 0.8 },
+                { type: INDICATOR_TYPES.alert, ttl: 0.5, maxTtl: 1 },
+                {
+                    type: INDICATOR_TYPES.damage,
+                    amount: 3,
+                    ttl: 0.2,
+                    maxTtl: 0.8,
+                },
             ],
         };
         const next = tickIndicators(entity, 0.3);
         assert.equal(next.indicators.length, 1);
-        assert.equal(next.indicators[0].type, "alert");
+        assert.equal(next.indicators[0].type, INDICATOR_TYPES.alert);
         assert.ok(Math.abs(next.indicators[0].ttl - 0.2) < 1e-9);
     });
 
@@ -50,7 +56,7 @@ describe("indicator", () => {
     it("tickIndicators does not mutate the original", () => {
         const entity = {
             id: 1,
-            indicators: [{ type: "alert", ttl: 1, maxTtl: 1 }],
+            indicators: [{ type: INDICATOR_TYPES.alert, ttl: 1, maxTtl: 1 }],
         };
         tickIndicators(entity, 0.5);
         assert.equal(entity.indicators[0].ttl, 1);

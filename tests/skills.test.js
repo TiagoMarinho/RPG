@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { makeSkill, canUse, updateSkill, cast } from "../src/systems/skills.js";
 import { makeStats } from "../src/systems/stats.js";
 import { buildIndex } from "../src/systems/spatial.js";
+import { INDICATOR_TYPES } from "../src/config.js";
 
 function makeCasterEntity({
     id = "c",
@@ -106,7 +107,9 @@ describe("skills", () => {
         );
         const result = castFirst(world, "c");
         const target = result.world.entities.find((e) => e.id === "e");
-        const indicator = target.indicators.find((i) => i.type === "damage");
+        const indicator = target.indicators.find(
+            (i) => i.type === INDICATOR_TYPES.damage,
+        );
         assert.ok(indicator);
         assert.equal(indicator.amount, 15);
     });

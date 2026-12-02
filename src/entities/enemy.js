@@ -5,8 +5,11 @@ import { nextEntityId } from "../util/id.js";
 import {
     enemy as enemyConfig,
     attackSkill,
+    indicators as indicatorConfig,
     KINDS,
     FACTIONS,
+    AI_STATES,
+    INDICATOR_TYPES,
 } from "../config.js";
 import { resolveStat } from "../systems/stats.js";
 import {
@@ -19,7 +22,6 @@ import { isWalkable, isOccupied } from "../systems/map.js";
 import { entityById, moveInIndex } from "../systems/spatial.js";
 import { withIndicator } from "../systems/indicator.js";
 import { cast } from "../systems/skills.js";
-import { indicators as indicatorConfig } from "../config.js";
 
 const SIGHT_RANGE = 8;
 const WANDER_INTERVAL = 1.0;
@@ -48,10 +50,10 @@ export const makeEnemy = ({
     health: makePool(health),
     mana: makePool(20),
     skills: [makeSkill({ name: "attack", ...attackSkill })],
-    ai: { state: "wander", moveAccumulator: 0, wanderTimer: 0 },
+    ai: { state: AI_STATES.wander, moveAccumulator: 0, wanderTimer: 0 },
 });
 
-const HUNTING_STATES = ["chase", "attack"];
+const HUNTING_STATES = [AI_STATES.chase, AI_STATES.attack];
 
 export const updateEnemy = (entity, dt, world) => {
     const regened = regenPools(entity, dt);
@@ -65,14 +67,17 @@ export const updateEnemy = (entity, dt, world) => {
                 withIndicator(regened, makeLost()),
                 dt,
                 world,
-                "lost",
+                AI_STATES.lost,
             );
-        const recovered = prevState === "lost" ? "wander" : prevState;
+        const recovered =
+            prevState === AI_STATES.lost ? AI_STATES.wander : prevState;
         return wander(regened, dt, world, recovered);
     }
 
     const justNoticed =
-        prevState === "wander" ? withIndicator(regened, makeAlert()) : regened;
+        prevState === AI_STATES.wander
+            ? withIndicator(regened, makeAlert())
+            : regened;
 
     if (canAttack(justNoticed, target, justNoticed.skills[0]?.range ?? 1))
         return attack(justNoticed, world);
@@ -81,13 +86,13 @@ export const updateEnemy = (entity, dt, world) => {
 };
 
 const makeAlert = () => ({
-    type: "alert",
+    type: INDICATOR_TYPES.alert,
     ttl: indicatorConfig.alert,
     maxTtl: indicatorConfig.alert,
 });
 
 const makeLost = () => ({
-    type: "lost",
+    type: INDICATOR_TYPES.lost,
     ttl: indicatorConfig.lost,
     maxTtl: indicatorConfig.lost,
 });
@@ -124,7 +129,7 @@ const chase = (entity, dt, world, target) => {
     const updated = {
         ...entity,
         position: pos,
-        ai: { ...entity.ai, state: "chase", moveAccumulator: acc },
+        ai: { ...entity.ai, state: AI_STATES.chase, moveAccumulator: acc },
     };
     return { entity: updated, world: moveEntity(world, entity, updated) };
 };
@@ -141,13 +146,13 @@ const attack = (entity, world) => {
         entity: {
             ...caster,
             indicators: entity.indicators ?? caster.indicators,
-            ai: { ...caster.ai, state: "attack" },
+            ai: { ...caster.ai, state: AI_STATES.attack },
         },
         world: result.world,
     };
 };
 
-const wander = (entity, dt, world, state = "wander") => {
+const wander = (entity, dt, world, state = AI_STATES.wander) => {
     let timer = entity.ai.wanderTimer + dt;
     let pos = entity.position;
 

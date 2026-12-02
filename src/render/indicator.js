@@ -1,11 +1,15 @@
 import { blendColor } from "../util/color.js";
-import { colors } from "../config.js";
+import { colors, INDICATOR_TYPES } from "../config.js";
 
-const PRIORITY = ["damage", "alert", "lost"];
+const PRIORITY = [
+    INDICATOR_TYPES.damage,
+    INDICATOR_TYPES.alert,
+    INDICATOR_TYPES.lost,
+];
 
 const VISUALS = {
-    alert: { text: "!", fg: "#fc0" },
-    lost: { text: "?", fg: "#888" },
+    [INDICATOR_TYPES.alert]: { text: "!", fg: "#fc0" },
+    [INDICATOR_TYPES.lost]: { text: "?", fg: "#888" },
 };
 
 const pickIndicator = (indicators) => {
@@ -23,7 +27,7 @@ export const resolveIndicatorCell = (entity, background = colors.empty) => {
 
     const alpha = Math.max(0, Math.min(1, indicator.ttl / indicator.maxTtl));
     const base =
-        indicator.type === "damage"
+        indicator.type === INDICATOR_TYPES.damage
             ? { text: String(indicator.amount), fg: "#f66" }
             : VISUALS[indicator.type];
 

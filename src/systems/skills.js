@@ -6,7 +6,11 @@ import { entityById, entitiesInRadius } from "./spatial.js";
 import { chebyshev } from "./distance.js";
 import { isHostile } from "./faction.js";
 import { withIndicator } from "./indicator.js";
-import { relations, indicators as indicatorConfig } from "../config.js";
+import {
+    relations,
+    indicators as indicatorConfig,
+    INDICATOR_TYPES,
+} from "../config.js";
 
 export const READY_FLASH = 0.3;
 
@@ -77,7 +81,7 @@ export const cast = (world, casterId, skill, target = undefined) => {
                 health: remove(e.health, mitigated),
             };
             const withNumber = withIndicator(damaged, {
-                type: "damage",
+                type: INDICATOR_TYPES.damage,
                 amount: Math.round(mitigated),
                 ttl: indicatorConfig.damage,
                 maxTtl: indicatorConfig.damage,
