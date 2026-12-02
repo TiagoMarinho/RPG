@@ -110,17 +110,26 @@ describe("skills", () => {
         assert.equal(result.effects[0].damage, 15);
     });
 
-    it("cast returns null when target out of range", () => {
+    it("cast spends mana and sets cooldown even with no target in range", () => {
         const world = worldOf(
             makeCasterEntity(),
             makeEnemyEntity({ x: 10, y: 10 }),
         );
-        assert.equal(castFirst(world, "c"), null);
+        const result = castFirst(world, "c");
+        assert.ok(result);
+        assert.equal(result.effects.length, 0);
+        const caster = result.world.entities.find((e) => e.id === "c");
+        assert.equal(caster.mana.amount, 45);
+        assert.equal(caster.skills[0].cooldownRemaining, 0.5);
     });
 
-    it("cast does not target self", () => {
+    it("cast with no target at all still applies cost", () => {
         const world = worldOf(makeCasterEntity());
-        assert.equal(castFirst(world, "c"), null);
+        const result = castFirst(world, "c");
+        assert.ok(result);
+        assert.equal(result.effects.length, 0);
+        const caster = result.world.entities.find((e) => e.id === "c");
+        assert.equal(caster.mana.amount, 45);
     });
 
     it("cast returns null when on cooldown", () => {

@@ -118,7 +118,7 @@ describe("applyPlayerInput", () => {
         );
     });
 
-    it("attacks on justPressed", () => {
+    it("attacks on justPressed and spends mana even with no target", () => {
         const character = makeCharacter({
             x: 5,
             y: 5,
@@ -133,7 +133,7 @@ describe("applyPlayerInput", () => {
             0,
             character.id,
         );
-        assert.equal(next.entities[0].mana.amount, character.mana.amount);
+        assert.equal(next.entities[0].mana.amount, character.mana.amount - 5);
     });
 
     it("does not mutate the original world", () => {

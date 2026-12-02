@@ -29,12 +29,12 @@ export const cast = (world, casterId, skill) => {
     if (!caster || !canUse(skill, caster)) return null;
 
     const target = findTarget(caster, world, skill.range);
-    if (!target) return null;
-
-    const mitigated = applyMitigation(
-        resolveStat(caster.stats, "damage"),
-        resolveStat(target.stats, "defense"),
-    );
+    const mitigated = target
+        ? applyMitigation(
+              resolveStat(caster.stats, "damage"),
+              resolveStat(target.stats, "defense"),
+          )
+        : 0;
 
     const entities = world.entities.map((e) => {
         if (e.id === casterId)
@@ -49,7 +49,7 @@ export const cast = (world, casterId, skill) => {
                         : s,
                 ),
             };
-        if (e.id === target.id)
+        if (target && e.id === target.id)
             return applyTint(
                 { ...e, health: remove(e.health, mitigated) },
                 "damage",
@@ -58,10 +58,11 @@ export const cast = (world, casterId, skill) => {
     });
     const newWorld = withEntities(world, entities);
 
-    return {
-        world: newWorld,
-        effects: [{ type: "damaged", targetId: target.id, damage: mitigated }],
-    };
+    const effects = target
+        ? [{ type: "damaged", targetId: target.id, damage: mitigated }]
+        : [];
+
+    return { world: newWorld, effects };
 };
 
 const findTarget = (caster, world, range) => {
