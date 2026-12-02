@@ -1,7 +1,21 @@
 import { makeStats } from "../systems/stats.js";
 import { makePool } from "../systems/pool.js";
+import { makeSkill } from "../systems/skills.js";
 import { nextEntityId } from "../util/id.js";
-import { enemy as enemyConfig } from "../config.js";
+import { enemy as enemyConfig, attackSkill, movement } from "../config.js";
+import {
+    perceive,
+    stepToward,
+    randomNeighbor,
+    canAttack,
+} from "../systems/enemyAI.js";
+import { isWalkable, isOccupied } from "../systems/map.js";
+import { withEntities } from "../systems/spatial.js";
+import { cast } from "../systems/skills.js";
+
+const SIGHT_RANGE = 8;
+const WANDER_INTERVAL = 1.0;
+const MOVE_INTERVAL = movement.interval;
 
 export const makeEnemy = ({
     x = 0,
@@ -14,6 +28,85 @@ export const makeEnemy = ({
     position: { x, y },
     stats: makeStats({ damage: enemyConfig.damage, ...baseStats }),
     health: makePool(health),
+    mana: makePool(20),
+    skills: [makeSkill({ name: "attack", ...attackSkill })],
+    ai: { state: "idle", moveAccumulator: 0, wanderTimer: 0 },
 });
 
-export const updateEnemy = (entity, dt, world) => ({ entity, world });
+export const updateEnemy = (entity, dt, world) => {
+    const target = perceive(entity, world, SIGHT_RANGE);
+
+    if (!target) return wander(entity, dt, world);
+
+    if (canAttack(entity, target, entity.skills[0]?.range ?? 1))
+        return attack(entity, world, target);
+
+    return chase(entity, dt, world, target);
+};
+
+const chase = (entity, dt, world, target) => {
+    let acc = entity.ai.moveAccumulator + dt;
+    let pos = { ...entity.position };
+    let newWorld = world;
+
+    while (acc >= MOVE_INTERVAL) {
+        acc -= MOVE_INTERVAL;
+        const next = stepToward(pos, target.position);
+        if (!isWalkable(world.map, next.x, next.y)) break;
+        if (isOccupied(newWorld, next.x, next.y, entity.id)) break;
+        pos = next;
+        newWorld = withEntities(
+            newWorld,
+            newWorld.entities.map((e) =>
+                e.id === entity.id ? { ...e, position: pos } : e,
+            ),
+        );
+    }
+
+    const updated = {
+        ...entity,
+        position: pos,
+        ai: { ...entity.ai, moveAccumulator: acc },
+    };
+    return { entity: updated, world: newWorld };
+};
+
+const attack = (entity, world, target) => {
+    const skill = entity.skills[0];
+    if (!skill) return { entity, world };
+
+    const result = cast(world, entity.id, skill);
+    if (!result) return { entity, world };
+
+    return {
+        entity: result.world.entities.find((e) => e.id === entity.id),
+        world: result.world,
+    };
+};
+
+const wander = (entity, dt, world) => {
+    let timer = entity.ai.wanderTimer + dt;
+    let pos = entity.position;
+    let newWorld = world;
+
+    if (timer >= WANDER_INTERVAL) {
+        timer = 0;
+        const next = randomNeighbor(entity, world);
+        if (next) {
+            pos = next;
+            newWorld = withEntities(
+                newWorld,
+                newWorld.entities.map((e) =>
+                    e.id === entity.id ? { ...e, position: pos } : e,
+                ),
+            );
+        }
+    }
+
+    const updated = {
+        ...entity,
+        position: pos,
+        ai: { ...entity.ai, wanderTimer: timer },
+    };
+    return { entity: updated, world: newWorld };
+};
