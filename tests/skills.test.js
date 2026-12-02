@@ -14,6 +14,7 @@ function makeCasterEntity({
     return {
         id,
         kind: "character",
+        faction: "player",
         position: { x, y },
         stats: makeStats({ damage }),
         mana: { amount: mana },
@@ -34,6 +35,7 @@ function makeEnemyEntity({
     return {
         id,
         kind: "enemy",
+        faction: "enemy",
         position: { x, y },
         stats: makeStats({ defense }),
         health: { amount: health },

@@ -12,11 +12,17 @@ import {
     leveling,
 } from "../config.js";
 
-export const makeCharacter = ({ x = 0, y = 0, baseStats = {} } = {}) => {
+export const makeCharacter = ({
+    x = 0,
+    y = 0,
+    faction = "player",
+    baseStats = {},
+} = {}) => {
     const stats = makeStats({ ...characterConfig.stats, ...baseStats });
     return {
         id: nextEntityId(),
         kind: "character",
+        faction,
         position: { x, y },
         stats,
         health: makePool(stats.base.maxHealth),

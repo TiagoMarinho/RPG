@@ -20,11 +20,13 @@ const WANDER_INTERVAL = 1.0;
 export const makeEnemy = ({
     x = 0,
     y = 0,
+    faction = "enemy",
     baseStats = {},
     health = enemyConfig.health,
 } = {}) => ({
     id: nextEntityId(),
     kind: "enemy",
+    faction,
     position: { x, y },
     stats: makeStats({
         damage: enemyConfig.damage,

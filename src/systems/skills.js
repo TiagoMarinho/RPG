@@ -4,6 +4,8 @@ import { applyMitigation } from "./damage.js";
 import { applyTint } from "./tint.js";
 import { entityById, entitiesInRadius } from "./spatial.js";
 import { chebyshev } from "./distance.js";
+import { isHostile } from "./faction.js";
+import { relations } from "../config.js";
 
 export const READY_FLASH = 0.3;
 
@@ -96,6 +98,7 @@ export const findNearestInRange = (caster, world, range) => {
     for (const entity of candidates) {
         if (entity.id === caster.id) continue;
         if (!entity.health) continue;
+        if (!isHostile(relations, caster.faction, entity.faction)) continue;
         const dist = chebyshev(caster.position, entity.position);
         if (dist <= nearestDist) {
             nearest = entity;

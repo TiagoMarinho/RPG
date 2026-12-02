@@ -12,6 +12,7 @@ import { makeMap } from "../src/systems/map.js";
 const makeEntity = (x, y, kind = "enemy", extras = {}) => ({
     id: kind === "enemy" ? 1 : 2,
     kind,
+    faction: kind === "enemy" ? "enemy" : "player",
     position: { x, y },
     health: { amount: 50 },
     ...extras,
@@ -51,9 +52,17 @@ describe("perceive", () => {
         assert.equal(target, null);
     });
 
-    it("returns null if no player exists", () => {
+    it("returns null if no hostile entity exists", () => {
         const enemy = makeEntity(5, 5, "enemy");
         const world = makeWorld([enemy]);
+        const target = perceive(enemy, world, 8);
+        assert.equal(target, null);
+    });
+
+    it("ignores entities of a non-hostile faction", () => {
+        const enemy = makeEntity(5, 5, "enemy");
+        const ally = makeEntity(6, 5, "character", { faction: "enemy" });
+        const world = makeWorld([enemy, ally]);
         const target = perceive(enemy, world, 8);
         assert.equal(target, null);
     });

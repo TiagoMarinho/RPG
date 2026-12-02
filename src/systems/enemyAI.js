@@ -1,11 +1,23 @@
 import { isWalkable, isOccupied } from "./map.js";
 import { chebyshev } from "./distance.js";
+import { isHostile } from "./faction.js";
+import { relations } from "../config.js";
 
 export const perceive = (entity, world, sightRange) => {
-    const player = world.entities.find((e) => e.kind === "character");
-    if (!player || !player.health) return null;
-    if (chebyshev(entity.position, player.position) > sightRange) return null;
-    return player;
+    let nearest = null;
+    let nearestDist = sightRange;
+    for (const e of world.entities) {
+        if (e.id === entity.id) continue;
+        if (!e.health) continue;
+        if (!isHostile(relations, entity.faction, e.faction)) continue;
+        const dist = chebyshev(entity.position, e.position);
+        if (dist > sightRange) continue;
+        if (dist <= nearestDist) {
+            nearest = e;
+            nearestDist = dist;
+        }
+    }
+    return nearest;
 };
 
 export const stepToward = (from, to) => {

@@ -6,6 +6,12 @@
     "spawn": {
         "enemyCount": 8
     },
+    "relations": {
+        "default": "neutral",
+        "pairs": {
+            "enemy|player": "hostile"
+        }
+    },
     "character": {
         "start": {
             "x": 5,
