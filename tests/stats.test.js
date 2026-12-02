@@ -14,6 +14,11 @@ describe("stats", () => {
         assert.equal(resolveStat(stats, "defense"), 0);
     });
 
+    it("defaults attackSpeed to a neutral 1", () => {
+        const stats = makeStats({});
+        assert.equal(resolveStat(stats, "attackSpeed"), 1);
+    });
+
     it("resolveStat sums base and bonuses", () => {
         const stats = makeStats({ defense: 5 });
         const withBonus = applyBonus(stats, "weapon", { defense: 3 });

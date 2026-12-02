@@ -9,9 +9,13 @@ export const STAT_KEYS = [
     "attackSpeed",
 ];
 
+// multiplier-style stats need a neutral default, not zero
+const STAT_DEFAULTS = { attackSpeed: 1 };
+
 export const makeStats = (base = {}) => {
     const values = {};
-    for (const key of STAT_KEYS) values[key] = base[key] ?? 0;
+    for (const key of STAT_KEYS)
+        values[key] = base[key] ?? STAT_DEFAULTS[key] ?? 0;
     return { base: values, bonuses: {} };
 };
 
