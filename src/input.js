@@ -1,8 +1,8 @@
 import keybinds from "./data/keybinds.json" with { type: "json" };
 
-const actionsByKey = new Map();
+const actionsByCode = new Map();
 for (const binding of keybinds)
-    for (const key of binding.keys) actionsByKey.set(key, binding.name);
+    for (const code of binding.keys) actionsByCode.set(code, binding.name);
 
 export const actionNames = [...new Set(keybinds.map((b) => b.name))];
 
@@ -11,14 +11,14 @@ export const makeInputState = () =>
         actionNames.map((name) => [name, { down: false, justPressed: false }]),
     );
 
-export const pressKey = (input, key) => {
-    const name = actionsByKey.get(key);
+export const pressKey = (input, code) => {
+    const name = actionsByCode.get(code);
     if (!name || input[name].down) return input;
     return { ...input, [name]: { down: true, justPressed: true } };
 };
 
-export const releaseKey = (input, key) => {
-    const name = actionsByKey.get(key);
+export const releaseKey = (input, code) => {
+    const name = actionsByCode.get(code);
     if (!name || !input[name].down) return input;
     return { ...input, [name]: { down: false, justPressed: false } };
 };
