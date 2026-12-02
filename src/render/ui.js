@@ -44,11 +44,12 @@ const drawSkillBar = (grid, skills) => {
 
     const slots = skills.map((skill) => {
         const name = skill.name.slice(0, 8);
-        const status =
-            skill.cooldownRemaining > 0
-                ? `${skill.cooldownRemaining.toFixed(1)}s`
-                : "ready";
-        return { name, status, ready: skill.cooldownRemaining <= 0 };
+        const onCooldown = skill.cooldownRemaining > 0;
+        const flashing = (skill.readyFlash ?? 0) > 0;
+        const status = onCooldown
+            ? `${skill.cooldownRemaining.toFixed(1)}s`
+            : "ready";
+        return { name, status, onCooldown, flashing };
     });
 
     const slotW =
@@ -70,7 +71,11 @@ const drawSkillBar = (grid, skills) => {
 
     for (let i = 0; i < slots.length; i++) {
         const sx = x + i * (slotW + 1);
-        const fg = slots[i].ready ? colors.player : "#666";
+        const fg = slots[i].flashing
+            ? "#0fa"
+            : slots[i].onCooldown
+              ? "#666"
+              : colors.player;
         g = drawText(g, sx + SLOT_PAD, y, slots[i].name, fg);
         g = drawText(g, sx + SLOT_PAD, y + 1, slots[i].status, fg);
     }

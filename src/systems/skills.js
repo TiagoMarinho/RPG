@@ -5,13 +5,22 @@ import { applyTint } from "./tint.js";
 import { entitiesInRadius, withEntities } from "./spatial.js";
 import { chebyshev } from "./distance.js";
 
+const READY_FLASH = 0.3;
+
 export const makeSkill = ({
     name,
     manaCost = 0,
     cooldown = 0,
     range = 1,
     cooldownRemaining = 0,
-} = {}) => ({ name, manaCost, cooldown, range, cooldownRemaining });
+} = {}) => ({
+    name,
+    manaCost,
+    cooldown,
+    range,
+    cooldownRemaining,
+    readyFlash: 0,
+});
 
 export const canUse = (skill, caster) => {
     if (skill.cooldownRemaining > 0) return false;
@@ -19,10 +28,17 @@ export const canUse = (skill, caster) => {
     return caster.mana.amount >= skill.manaCost;
 };
 
-export const updateSkill = (skill, dt, speed = 1) => ({
-    ...skill,
-    cooldownRemaining: Math.max(0, skill.cooldownRemaining - dt * speed),
-});
+export const updateSkill = (skill, dt, speed = 1) => {
+    const nextCooldown = Math.max(0, skill.cooldownRemaining - dt * speed);
+    const justBecameReady = skill.cooldownRemaining > 0 && nextCooldown === 0;
+    return {
+        ...skill,
+        cooldownRemaining: nextCooldown,
+        readyFlash: justBecameReady
+            ? READY_FLASH
+            : Math.max(0, (skill.readyFlash ?? 0) - dt),
+    };
+};
 
 export const cast = (world, casterId, skill) => {
     const caster = world.entities.find((e) => e.id === casterId);

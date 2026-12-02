@@ -70,6 +70,22 @@ describe("skills", () => {
         assert.equal(updateSkill(skill, 99).cooldownRemaining, 0);
     });
 
+    it("updateSkill sets readyFlash when cooldown hits zero", () => {
+        const skill = makeSkill({ cooldownRemaining: 0.1 });
+        const next = updateSkill(skill, 0.1);
+        assert.equal(next.cooldownRemaining, 0);
+        assert.ok(next.readyFlash > 0);
+    });
+
+    it("updateSkill decays readyFlash over time", () => {
+        const skill = makeSkill({ cooldownRemaining: 0 });
+        const withFlash = { ...skill, readyFlash: 0.3 };
+        const next = updateSkill(withFlash, 0.1);
+        assert.ok(Math.abs(next.readyFlash - 0.2) < 1e-9);
+        const after = updateSkill(next, 0.5);
+        assert.equal(after.readyFlash, 0);
+    });
+
     it("cast deals mitigated damage to nearest target in range", () => {
         const world = worldOf(
             makeCasterEntity({ damage: 15 }),
