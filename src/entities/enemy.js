@@ -2,7 +2,8 @@ import { makeStats } from "../systems/stats.js";
 import { makePool } from "../systems/pool.js";
 import { makeSkill } from "../systems/skills.js";
 import { nextEntityId } from "../util/id.js";
-import { enemy as enemyConfig, attackSkill, movement } from "../config.js";
+import { enemy as enemyConfig, attackSkill } from "../config.js";
+import { resolveStat } from "../systems/stats.js";
 import {
     perceive,
     stepToward,
@@ -15,7 +16,6 @@ import { cast } from "../systems/skills.js";
 
 const SIGHT_RANGE = 8;
 const WANDER_INTERVAL = 1.0;
-const MOVE_INTERVAL = movement.interval;
 
 export const makeEnemy = ({
     x = 0,
@@ -26,7 +26,11 @@ export const makeEnemy = ({
     id: nextEntityId(),
     kind: "enemy",
     position: { x, y },
-    stats: makeStats({ damage: enemyConfig.damage, ...baseStats }),
+    stats: makeStats({
+        damage: enemyConfig.damage,
+        moveSpeed: enemyConfig.moveSpeed,
+        ...baseStats,
+    }),
     health: makePool(health),
     mana: makePool(20),
     skills: [makeSkill({ name: "attack", ...attackSkill })],
@@ -45,12 +49,13 @@ export const updateEnemy = (entity, dt, world) => {
 };
 
 const chase = (entity, dt, world, target) => {
+    const interval = 1 / resolveStat(entity.stats, "moveSpeed");
     let acc = entity.ai.moveAccumulator + dt;
     let pos = { ...entity.position };
     let newWorld = world;
 
-    while (acc >= MOVE_INTERVAL) {
-        acc -= MOVE_INTERVAL;
+    while (acc >= interval) {
+        acc -= interval;
         const next = stepToward(pos, target.position);
         if (!isWalkable(world.map, next.x, next.y)) break;
         if (isOccupied(newWorld, next.x, next.y, entity.id)) break;

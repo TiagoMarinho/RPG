@@ -13,16 +13,14 @@ import {
 } from "../config.js";
 
 export const makeCharacter = ({ x = 0, y = 0, baseStats = {} } = {}) => {
-    const stats = makeStats(baseStats);
+    const stats = makeStats({ ...characterConfig.stats, ...baseStats });
     return {
         id: nextEntityId(),
         kind: "character",
         position: { x, y },
         stats,
-        health: makePool(
-            stats.base.maxHealth || characterConfig.stats.maxHealth,
-        ),
-        mana: makePool(stats.base.maxMana || characterConfig.stats.maxMana),
+        health: makePool(stats.base.maxHealth),
+        mana: makePool(stats.base.maxMana),
         skills: [makeAttackSkill()],
         inventory: makeInventory(inventory.maxSlots, inventory.maxStack),
         leveling: makeLeveling({
