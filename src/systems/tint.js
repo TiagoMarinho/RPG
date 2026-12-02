@@ -2,7 +2,10 @@ import { tints } from "../config.js";
 
 export const applyTint = (entity, name) => {
     const { color, duration } = tints[name];
-    return { ...entity, tint: { color, remaining: duration, total: duration } };
+    return {
+        ...entity,
+        tint: { name, color, remaining: duration, total: duration },
+    };
 };
 
 export const updateTint = (entity, dt) => {

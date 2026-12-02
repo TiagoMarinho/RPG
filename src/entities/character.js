@@ -50,9 +50,11 @@ export const updateCharacter = (entity, dt, world) => {
         resolveStat(entity.stats, "maxMana"),
     );
 
-    let next = { ...entity, health: nextHealth, mana: nextMana };
-    if (regen > 0 && nextHealth.amount > entity.health.amount)
-        next = applyTint(next, "heal");
+    const next = { ...entity, health: nextHealth, mana: nextMana };
+    const healed = regen > 0 && nextHealth.amount > entity.health.amount;
+    const alreadyHealing = entity.tint?.name === "heal";
+    if (healed && !alreadyHealing)
+        return { entity: applyTint(next, "heal"), world };
 
     return { entity: next, world };
 };
