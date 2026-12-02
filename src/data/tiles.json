@@ -1,0 +1,4 @@
+{
+    "wall": { "walkable": false, "glyph": "#", "color": "wall" },
+    "floor": { "walkable": true, "glyph": " ", "color": "empty" }
+}

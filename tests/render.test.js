@@ -121,14 +121,14 @@ describe("render", () => {
 describe("map", () => {
     it("makeMap creates open map", () => {
         const m = makeMap();
-        assert.equal(m.tiles[0][0], ".");
-        assert.equal(m.tiles[m.height - 1][m.width - 1], ".");
+        assert.equal(m.tiles[0][0], "floor");
+        assert.equal(m.tiles[m.height - 1][m.width - 1], "floor");
     });
 
-    it("tileAt returns # out of bounds", () => {
+    it("tileAt returns wall out of bounds", () => {
         const m = makeMap();
-        assert.equal(tileAt(m, -1, 0), "#");
-        assert.equal(tileAt(m, m.width, 0), "#");
+        assert.equal(tileAt(m, -1, 0), "wall");
+        assert.equal(tileAt(m, m.width, 0), "wall");
     });
 
     it("isWalkable rejects out of bounds", () => {
@@ -149,8 +149,8 @@ describe("map", () => {
     });
 
     it("renderTile returns styled cell", () => {
-        assert.deepEqual(renderTile("#"), { text: "#", fg: "#555" });
-        assert.deepEqual(renderTile("."), { text: " ", fg: "#1a1a2e" });
+        assert.deepEqual(renderTile("wall"), { text: "#", fg: "#555" });
+        assert.deepEqual(renderTile("floor"), { text: " ", fg: "#1a1a2e" });
     });
 });
 

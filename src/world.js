@@ -10,7 +10,7 @@ import {
 } from "./systems/spatial.js";
 import { updateCharacter } from "./entities/character.js";
 import { updateEnemy } from "./entities/enemy.js";
-import { KINDS } from "./config.js";
+import { KINDS, STATS } from "./config.js";
 
 const UPDATERS = {
     [KINDS.character]: updateCharacter,
@@ -44,7 +44,7 @@ export const updateWorld = (world, dt) => {
 };
 
 const tickEntityTimers = (entity, dt) => {
-    const speed = resolveStat(entity.stats, "attackSpeed");
+    const speed = resolveStat(entity.stats, STATS.attackSpeed);
     let next = entity.skills
         ? {
               ...entity,

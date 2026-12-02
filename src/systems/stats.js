@@ -1,16 +1,9 @@
-export const STAT_KEYS = new Set([
-    "damage",
-    "defense",
-    "maxHealth",
-    "maxMana",
-    "healthRegen",
-    "manaRegen",
-    "moveSpeed",
-    "attackSpeed",
-]);
+import { STATS } from "../config.js";
+
+export const STAT_KEYS = new Set(Object.values(STATS));
 
 // multiplier-style stats need a neutral default, not zero
-const STAT_DEFAULTS = { attackSpeed: 1 };
+const STAT_DEFAULTS = { [STATS.attackSpeed]: 1 };
 
 export const makeStats = (base = {}) => {
     const values = {};

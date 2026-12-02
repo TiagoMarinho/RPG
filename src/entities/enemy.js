@@ -11,6 +11,7 @@ import {
     FACTIONS,
     AI_STATES,
     INDICATOR_TYPES,
+    STATS,
 } from "../config.js";
 import {
     perceive,
@@ -38,13 +39,13 @@ export const makeEnemy = ({
     faction,
     position: { x, y },
     stats: makeStats({
-        damage: enemyConfig.damage,
-        moveSpeed: enemyConfig.moveSpeed,
-        maxHealth: health,
-        maxMana: 20,
-        manaRegen: 5,
-        healthRegen: 1,
-        attackSpeed: enemyConfig.attackSpeed,
+        [STATS.damage]: enemyConfig.damage,
+        [STATS.moveSpeed]: enemyConfig.moveSpeed,
+        [STATS.maxHealth]: health,
+        [STATS.maxMana]: 20,
+        [STATS.manaRegen]: 5,
+        [STATS.healthRegen]: 1,
+        [STATS.attackSpeed]: enemyConfig.attackSpeed,
         ...baseStats,
     }),
     health: makePool(health),
@@ -98,7 +99,7 @@ const makeLost = () => ({
 });
 
 const chase = (entity, dt, world, target) => {
-    const interval = 1 / resolveStat(entity.stats, "moveSpeed");
+    const interval = 1 / resolveStat(entity.stats, STATS.moveSpeed);
     let acc = entity.ai.moveAccumulator + dt;
     let pos = { ...entity.position };
 

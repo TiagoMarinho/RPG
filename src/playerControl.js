@@ -2,6 +2,7 @@ import { cast } from "./systems/skills.js";
 import { resolveStat } from "./systems/stats.js";
 import { isWalkable, isOccupied } from "./systems/map.js";
 import { entityById, moveEntityInWorld } from "./systems/spatial.js";
+import { STATS } from "./config.js";
 
 const DIRECTIONS = {
     moveUp: { dx: 0, dy: -1 },
@@ -24,7 +25,7 @@ export const applyPlayerInput = (
     const moving = dx !== 0 || dy !== 0;
     let newWorld = world;
     let acc = moveAccumulator;
-    const interval = 1 / resolveStat(character.stats, "moveSpeed");
+    const interval = 1 / resolveStat(character.stats, STATS.moveSpeed);
 
     if (moving) {
         if (justMoved) acc = interval;

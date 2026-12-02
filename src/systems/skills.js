@@ -10,6 +10,8 @@ import {
     relations,
     indicators as indicatorConfig,
     INDICATOR_TYPES,
+    STATS,
+    TINTS,
 } from "../config.js";
 
 export const READY_FLASH = 0.3;
@@ -57,8 +59,8 @@ export const cast = (world, casterId, skill, target = undefined) => {
             : target;
     const mitigated = resolvedTarget
         ? applyMitigation(
-              resolveStat(caster.stats, "damage"),
-              resolveStat(resolvedTarget.stats, "defense"),
+              resolveStat(caster.stats, STATS.damage),
+              resolveStat(resolvedTarget.stats, STATS.defense),
           )
         : 0;
 
@@ -86,7 +88,7 @@ export const cast = (world, casterId, skill, target = undefined) => {
                 ttl: indicatorConfig.damage,
                 maxTtl: indicatorConfig.damage,
             });
-            return applyTint(withNumber, "damage");
+            return applyTint(withNumber, TINTS.damage);
         }
         return e;
     });
