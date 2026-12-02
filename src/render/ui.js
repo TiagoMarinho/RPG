@@ -2,6 +2,7 @@ import { setCell } from "./grid.js";
 import { colors } from "../config.js";
 import { blendColor } from "../util/color.js";
 import { READY_FLASH } from "../systems/skills.js";
+import { levelOf } from "../systems/leveling.js";
 
 const BAR_WIDTH = 10;
 const PANEL_X = 1;
@@ -91,10 +92,10 @@ const drawSkillBar = (grid, skills, mana) => {
 export const drawUi = (grid, character) => {
     if (!character) return grid;
 
-    const hpMax = character.stats.base.maxHealth || 100;
-    const mpMax = character.stats.base.maxMana || 50;
-    const level = character.leveling?.level ?? 1;
-    const gold = character.gold ?? 0;
+    const hpMax = character.stats.base.maxHealth;
+    const mpMax = character.stats.base.maxMana;
+    const level = levelOf(character.leveling);
+    const gold = character.gold;
 
     const lines = [
         {

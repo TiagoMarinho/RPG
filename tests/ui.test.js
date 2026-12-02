@@ -10,7 +10,12 @@ const makeCharacter = (overrides = {}) => ({
     health: { amount: 80 },
     mana: { amount: 30 },
     stats: { base: { maxHealth: 100, maxMana: 50 } },
-    leveling: { level: 3, experience: 450 },
+    leveling: {
+        experience: 200,
+        experiencePerLevel: 100,
+        minLevel: 1,
+        maxLevel: 100,
+    },
     gold: 42,
     skills: [
         {
