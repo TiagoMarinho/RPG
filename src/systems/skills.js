@@ -5,7 +5,7 @@ import { applyTint } from "./tint.js";
 import { entitiesInRadius, withEntities } from "./spatial.js";
 import { chebyshev } from "./distance.js";
 
-const READY_FLASH = 0.3;
+export const READY_FLASH = 0.3;
 
 export const makeSkill = ({
     name,

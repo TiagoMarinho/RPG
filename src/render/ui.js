@@ -1,5 +1,7 @@
 import { setCell } from "./grid.js";
 import { colors } from "../config.js";
+import { blendColor } from "../util/color.js";
+import { READY_FLASH } from "../systems/skills.js";
 
 const BAR_WIDTH = 10;
 const PANEL_X = 1;
@@ -45,11 +47,10 @@ const drawSkillBar = (grid, skills) => {
     const slots = skills.map((skill) => {
         const name = skill.name.slice(0, 8);
         const onCooldown = skill.cooldownRemaining > 0;
-        const flashing = (skill.readyFlash ?? 0) > 0;
         const status = onCooldown
             ? `${skill.cooldownRemaining.toFixed(1)}s`
             : "ready";
-        return { name, status, onCooldown, flashing };
+        return { name, status, onCooldown, readyFlash: skill.readyFlash ?? 0 };
     });
 
     const slotW =
@@ -71,11 +72,10 @@ const drawSkillBar = (grid, skills) => {
 
     for (let i = 0; i < slots.length; i++) {
         const sx = x + i * (slotW + 1);
-        const fg = slots[i].flashing
-            ? "#0fa"
-            : slots[i].onCooldown
-              ? "#666"
-              : colors.player;
+        const baseFg = slots[i].onCooldown ? "#666" : colors.player;
+        const flashRatio = slots[i].readyFlash / READY_FLASH;
+        const fg =
+            flashRatio > 0 ? blendColor(baseFg, "#0fa", flashRatio) : baseFg;
         g = drawText(g, sx + SLOT_PAD, y, slots[i].name, fg);
         g = drawText(g, sx + SLOT_PAD, y + 1, slots[i].status, fg);
     }
